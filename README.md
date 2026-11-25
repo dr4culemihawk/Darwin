@@ -105,11 +105,11 @@ Run on the **freshest 12 months of CoinMarketCap daily data** (364 bars,
 | Trades | 4 | 4 |
 | Exposure | 0.8% | 1.6% |
 
-**Read that honestly.** Four trades in a year and under 1% of market cap moved. In the
-window Darwin measured, the total crypto market cap fell ~23% and CMC's Fear & Greed sat
-at **9 — Extreme Fear**. For a long/flat trend system, the correct behaviour in a
-sustained downtrend is to *stay flat*, and that is exactly what it did: the first half of
-the holdout contains **zero trades** because the regime filter refused to enter.
+**Read that honestly.** Four trades in a year, in the market less than 1% of the time.
+At the time of the export, total crypto market cap was down ~23% over the previous 30 days
+and CMC's Fear & Greed sat at **9 (Extreme Fear)**. A long/flat trend system is built to sit
+out conditions like these, and the first half of the holdout contains **zero trades**
+because its entry rules never all agreed at once.
 
 This is a capital-preservation result, not a return story. We would rather show it than
 quote a number we can no longer reproduce.

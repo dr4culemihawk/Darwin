@@ -22,7 +22,7 @@ export function Wordmark({ size = 30, className = "" }: { size?: number; classNa
   return (
     <span className={`flex items-center gap-2.5 ${className}`}>
       <Logo size={size} />
-      <span className="text-[1.15rem] font-semibold tracking-tight text-white">Darwin</span>
+      <span className="font-serif text-[1.3rem] font-medium leading-none text-bone">Darwin</span>
     </span>
   );
 }

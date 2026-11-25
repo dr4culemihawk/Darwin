@@ -1,19 +1,22 @@
 import { ImageResponse } from "next/og";
-import { data, pct, num } from "@/lib/data";
+import { data } from "@/lib/data";
 
 export const runtime = "edge";
-export const alt = "Darwin — evolutionary trading-strategy foundry for BNB Chain";
+export const alt = "Darwin: trading strategies bred by evolution, tested on months they never saw";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default function OgImage() {
-  const m = data.metrics;
-  const stats = [
-    { label: "Return", value: pct(m.totalReturn, 1) },
-    { label: "Sharpe", value: num(m.sharpe, 2) },
-    { label: "Max DD", value: pct(m.maxDrawdown, 1) },
-    { label: "Adherence", value: `${(m.ruleAdherence * 100).toFixed(0)}%` },
-  ];
+  const h = data.history;
+  const fmax = Math.max(...h.map((g) => g.best_fitness)) * 1.08 || 1;
+  const W = 410;
+  const H = 300;
+  const pts = h.map((g, i) => `${((W * i) / Math.max(1, h.length - 1)).toFixed(1)},${(H - (H * Math.max(0, g.best_fitness)) / fmax).toFixed(1)}`);
+  const means = h.map((g, i) => ({
+    x: (W * i) / Math.max(1, h.length - 1),
+    y: H - (H * Math.max(0.01, g.mean_fitness)) / fmax,
+  }));
+  const last = pts[pts.length - 1].split(",").map(Number);
 
   return new ImageResponse(
     (
@@ -22,98 +25,37 @@ export default function OgImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
           padding: "72px",
-          position: "relative",
-          background: "linear-gradient(135deg, #0A0A0B 0%, #14120a 55%, #0a0f0c 100%)",
-          color: "white",
-          fontFamily: "sans-serif",
+          background: "#16181D",
+          color: "#ECE8E1",
+          fontFamily: "serif",
+          gap: 56,
         }}
       >
-        {/* accent glows */}
-        <div
-          style={{
-            position: "absolute",
-            top: -160,
-            right: -120,
-            width: 520,
-            height: 520,
-            borderRadius: 9999,
-            background: "radial-gradient(circle, rgba(240,185,11,0.35), rgba(240,185,11,0))",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            bottom: -180,
-            left: -120,
-            width: 520,
-            height: 520,
-            borderRadius: 9999,
-            background: "radial-gradient(circle, rgba(16,185,129,0.28), rgba(16,185,129,0))",
-          }}
-        />
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 16,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: "linear-gradient(135deg, #F0B90B, #10B981)",
-              fontSize: 32,
-            }}
-          >
-            🧬
-          </div>
-          <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1 }}>Darwin</div>
-          <div
-            style={{
-              marginLeft: 8,
-              fontSize: 18,
-              color: "#F0B90B",
-              border: "1px solid rgba(240,185,11,0.4)",
-              borderRadius: 999,
-              padding: "6px 16px",
-            }}
-          >
-            BNB Hack · Track 2
-          </div>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ fontSize: 68, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2, maxWidth: 980 }}>
-            Evolutionary trading-strategy foundry
-          </div>
-          <div style={{ fontSize: 28, color: "#a1a1aa", maxWidth: 920 }}>
-            A population of strategies, bred on live CoinMarketCap data into a champion — with an on-chain identity on BNB Chain.
-          </div>
-        </div>
-
-        <div style={{ display: "flex", gap: 18 }}>
-          {stats.map((s) => (
-            <div
-              key={s.label}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 4,
-                padding: "20px 28px",
-                borderRadius: 18,
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.08)",
-              }}
-            >
-              <div style={{ fontSize: 40, fontWeight: 700, color: "#34D399" }}>{s.value}</div>
-              <div style={{ fontSize: 20, color: "#71717a" }}>{s.label}</div>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 560 }}>
+          <div style={{ fontSize: 34, letterSpacing: -0.5 }}>Darwin</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+            <div style={{ fontSize: 64, lineHeight: 1.05, letterSpacing: -1.5 }}>
+              It doesn&apos;t prompt a strategy. It breeds one.
             </div>
-          ))}
+            <div style={{ fontSize: 26, color: "#8C93A0", fontFamily: "sans-serif", lineHeight: 1.4 }}>
+              Evolved on live CoinMarketCap data, then tested on months it never saw.
+            </div>
+          </div>
+          <div style={{ fontSize: 20, color: "#8C93A0", fontFamily: "sans-serif" }}>Build with CMC, Round 2</div>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <svg width={W + 20} height={H + 20} viewBox={`-10 -10 ${W + 20} ${H + 20}`}>
+            {means.map((m, i) => (
+              <circle key={i} cx={m.x} cy={m.y} r={6} fill="#8C93A0" fillOpacity={0.5} />
+            ))}
+            <polyline points={pts.join(" ")} fill="none" stroke="#F0B90B" strokeWidth={6} strokeLinejoin="round" strokeLinecap="round" />
+            <circle cx={last[0]} cy={last[1]} r={11} fill="#F0B90B" />
+          </svg>
         </div>
       </div>
     ),
-    { ...size }
+    { ...size },
   );
 }

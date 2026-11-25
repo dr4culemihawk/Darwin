@@ -42,3 +42,6 @@ runs/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# local design mockups and screenshots
+design-preview/

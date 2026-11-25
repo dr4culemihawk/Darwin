@@ -1,68 +1,47 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import type { Champion, Condition } from "@/lib/data";
+import type { Champion, Indicator } from "@/lib/data";
+import { type CondNode, isLeaf, leafText } from "@/lib/rules";
 
-const OP_LABEL: Record<string, string> = {
-  cross_above: "crosses above",
-  cross_below: "crosses below",
-  ">": ">", "<": "<", ">=": "≥", "<=": "≤", "==": "=",
-};
-
-function term(t: string | number): string {
-  return typeof t === "number" ? String(t) : t.replace(/_/g, " ").toUpperCase();
-}
-
-type Node = Condition | { all?: Node[]; any?: Node[] };
-
-/** Recursively render a condition tree (leaves + nested all/any groups). */
-function ConditionView({ node, depth = 0 }: { node: Node; depth?: number }) {
-  const group = (node as any).all ? "all" : (node as any).any ? "any" : null;
-  if (group) {
-    const children: Node[] = (node as any)[group];
-    return (
-      <div className={depth > 0 ? "rounded-lg border border-white/8 bg-white/[0.02] p-2.5" : ""}>
-        <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-          {group === "all" ? "all of" : "any of"}
-        </div>
-        <ul className="space-y-1.5">
-          {children.map((c, i) => (
-            <li key={i}>
-              <ConditionView node={c} depth={depth + 1} />
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
-  const c = node as Condition;
+/** Render a (possibly nested) condition tree as plain-language lists. */
+function Conditions({ node, indicators }: { node: CondNode; indicators: Indicator[] }) {
+  if (isLeaf(node)) return <span>{leafText(node, indicators, "present")}</span>;
+  const mode = node.any ? "any" : "all";
+  const children = (node[mode] ?? []) as CondNode[];
   return (
-    <span className="flex flex-wrap items-center gap-1.5 text-sm">
-      <code className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-xs text-zinc-200">{term(c.left)}</code>
-      <span className="text-zinc-500">{OP_LABEL[c.op] ?? c.op}</span>
-      <code className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-xs text-zinc-200">{term(c.right)}</code>
-    </span>
+    <div>
+      {children.length > 1 && (
+        <span className="text-[13px] text-mist">{mode === "all" ? "All of these:" : "Any one of these:"}</span>
+      )}
+      <ul className="mt-1 space-y-1.5">
+        {children.map((c, i) => (
+          <li key={i} className={isLeaf(c) ? "" : "border-l border-rule pl-3"}>
+            <Conditions node={c} indicators={indicators} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
 export function LiveEvolve() {
   const [loading, setLoading] = useState(false);
   const [spec, setSpec] = useState<Champion | null>(null);
-  const [model, setModel] = useState<string>("");
-  const [error, setError] = useState<string>("");
+  const [model, setModel] = useState("");
+  const [error, setError] = useState("");
 
-  async function evolve() {
+  async function breed() {
     setLoading(true);
     setError("");
     try {
       const res = await fetch("/api/evolve", { method: "POST" });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Live evolution failed.");
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || `The server answered ${res.status}. Try again.`);
       setSpec(json.spec);
       setModel(json.model || "");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Live evolution failed.");
+      setError(e instanceof Error ? e.message : "Breeding failed. Try again.");
       setSpec(null);
     } finally {
       setLoading(false);
@@ -70,109 +49,59 @@ export function LiveEvolve() {
   }
 
   return (
-    <div className="glass rounded-3xl p-6 sm:p-8">    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-gold">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" /> Live · powered by Claude
-          </div>
-          <h3 className="mt-2 text-xl font-semibold text-white">Watch Darwin invent a strategy</h3>
-          <p className="mt-1 max-w-xl text-sm text-zinc-400">
-            Run the genetic algorithm&apos;s real LLM operator on the spot — it breeds a fresh,
-            backtestable candidate from the champion, live.
+    <div className="rounded-xl border border-rule bg-basalt-raised p-5 sm:p-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h3 className="text-base font-medium text-bone">Breed a new variant now</h3>
+          <p className="mt-1.5 max-w-[56ch] text-[15px] leading-relaxed text-mist">
+            Claude reads the champion and its scores, finds its biggest weakness and proposes one improved child.
+            This is the same step the genetic algorithm runs every generation. It takes a few seconds.
           </p>
         </div>
         <button
-          onClick={evolve}
+          type="button"
+          onClick={breed}
           disabled={loading}
-          className="shrink-0 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-ink-950 transition-transform hover:scale-[1.03] disabled:cursor-not-allowed disabled:opacity-60"
+          className="shrink-0 rounded-lg bg-gold px-5 py-3 text-[15px] font-medium text-basalt transition hover:brightness-105 disabled:cursor-wait disabled:opacity-60"
         >
-          {loading ? "Evolving…" : spec ? "Evolve another" : "⚡ Evolve live"}
+          {loading ? "Breeding…" : spec ? "Breed another" : "Breed a variant"}
         </button>
       </div>
 
-      <AnimatePresence mode="wait">
-        {loading && (
-          <motion.div
-            key="loading"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="mt-6 flex items-center gap-3 text-sm text-zinc-400"
-          >
-            <span className="flex gap-1">
-              {[0, 1, 2].map((i) => (
-                <motion.span
-                  key={i}
-                  className="h-2 w-2 rounded-full bg-gold"
-                  animate={{ opacity: [0.3, 1, 0.3] }}
-                  transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
-                />
-              ))}
-            </span>
-            Diagnosing the champion&apos;s weakness and breeding a variant…
-          </motion.div>
-        )}
+      <div aria-live="polite">
+        {loading && <p className="mt-5 text-[15px] text-mist">Reading the champion&apos;s weakest score…</p>}
 
         {error && !loading && (
-          <motion.div
-            key="error"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-6 rounded-xl border border-rose/30 bg-rose/[0.08] px-4 py-3 text-sm text-rose"
-          >
+          <p role="alert" className="mt-5 border-l-2 border-loss pl-4 text-[15px] text-bone">
             {error}
-          </motion.div>
+          </p>
         )}
 
         {spec && !loading && (
-          <motion.div
-            key={spec.name}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            className="mt-6 rounded-2xl border border-gold/20 bg-gold/[0.03] p-5"
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-xs font-medium text-gold-soft">
-                Freshly evolved
-              </span>
-              {model && <span className="rounded-full border border-white/10 px-2.5 py-1 font-mono text-xs text-zinc-400">{model}</span>}
-            </div>
-            <h4 className="mt-3 text-lg font-semibold text-white">{spec.name}</h4>
-            {spec.rationale && <p className="mt-2 text-sm leading-relaxed text-zinc-400">{spec.rationale}</p>}
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              {spec.indicators?.map((ind) => (
-                <span key={ind.id} className="inline-flex items-center gap-1.5 rounded-lg border border-white/8 bg-white/[0.03] px-2.5 py-1 text-sm text-zinc-300">
-                  <span className="font-medium text-white">{ind.type.replace(/_/g, " ")}</span>
-                  {ind.period ? <span className="font-mono text-xs text-zinc-500">{ind.period}</span> : null}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div>
-                <div className="text-xs font-semibold text-emerald-soft">Entry</div>
-                <div className="mt-2">
-                  <ConditionView node={spec.entry} />
-                </div>
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-rose">Exit</div>
-                <div className="mt-2">
-                  <ConditionView node={spec.exit} />
-                </div>
-              </div>
-            </div>
-
-            <p className="mt-4 border-t border-white/[0.06] pt-3 text-xs text-zinc-500">
-              A real candidate from the LLM operator. In a full run, the GA backtests it on live data,
-              scores its fitness, and keeps it only if it beats the champion.
+          <div key={spec.name} className="grow-in mt-6 border-t border-rule pt-5">
+            <p className="text-[13px] text-mist">
+              New child{model ? `, written by ${model}` : ""}
             </p>
-          </motion.div>
+            <h4 className="mt-1 font-serif text-[1.375rem] leading-snug text-gold-soft">{spec.name}</h4>
+            {spec.rationale && <p className="mt-2 max-w-[68ch] leading-relaxed text-mist">{spec.rationale}</p>}
+
+            <div className="mt-5 grid gap-6 text-[15px] text-bone sm:grid-cols-2 [&>*]:min-w-0">
+              <div>
+                <h5 className="mb-1 font-medium text-emerald">Buys when</h5>
+                <Conditions node={spec.entry as CondNode} indicators={spec.indicators ?? []} />
+              </div>
+              <div>
+                <h5 className="mb-1 font-medium text-loss">Sells when</h5>
+                <Conditions node={spec.exit as CondNode} indicators={spec.indicators ?? []} />
+              </div>
+            </div>
+            <p className="mt-5 text-[13px] text-mist">
+              This child hasn&apos;t been backtested yet. In a full run, Darwin scores it on live data and keeps it only
+              if it beats the champion.
+            </p>
+          </div>
         )}
-      </AnimatePresence>
+      </div>
     </div>
   );
 }
