@@ -111,6 +111,21 @@
         "actions": "per-symbol action + rule breakdown",
         "summary": "one-line answer"
       }
+    },
+    {
+      "name": "market_screener",
+      "description": "Rank CMC's live top-volume coins (stablecoins excluded) by how many of a strategy's own entry rules each one passes. /v1/cryptocurrency/listings/latest chooses the candidates; the strategy's already-validated rules grade them. Not a backtest.",
+      "inputs": {
+        "spec_json": "string (optional; empty uses the locked champion)",
+        "universe_size": "integer",
+        "evaluate": "integer",
+        "sort": "volume_24h | market_cap | percent_change_24h",
+        "synthetic": "boolean"
+      },
+      "outputs": {
+        "actions": "per-coin entryPassed/entryTotal, action and rule breakdown",
+        "summary": "one-line answer"
+      }
     }
   ]
 }

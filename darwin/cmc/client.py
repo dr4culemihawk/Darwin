@@ -297,6 +297,41 @@ class CMCClient:
         payload = self._get("/v5/real-world-assets/issuers/list", {"limit": limit}, cache_ttl=3600)
         return payload["data"].get("issuers", [])
 
+    # ---- live-only market screens (NEW, Round 2) ---------------------------
+    # None of these three has a historical counterpart on the API, so they can
+    # rank and explain the market *today* but can never feed the backtester.
+    # They are deliberately kept out of regime_series: nothing here is a signal.
+
+    def listings_latest(self, limit: int = 100, sort: str = "volume_24h",
+                        convert: str = "USD") -> list[dict]:
+        """The live market, ranked. `sort` takes volume_24h / market_cap /
+        percent_change_24h; the quote block carries price and 24h change."""
+        payload = self._get(
+            "/v1/cryptocurrency/listings/latest",
+            {"limit": limit, "sort": sort, "sort_dir": "desc", "convert": convert},
+            cache_ttl=300,
+        )
+        return payload["data"]
+
+    def trending_latest(self, limit: int = 10, convert: str = "USD") -> list[dict]:
+        """What CMC's own readers are looking at right now — crowd attention."""
+        payload = self._get(
+            "/v1/cryptocurrency/trending/latest",
+            {"limit": limit, "convert": convert},
+            cache_ttl=300,
+        )
+        return payload["data"]
+
+    def categories(self, limit: int = 30) -> list[dict]:
+        """Narrative buckets with market cap, volume and change.
+
+        Caveat worth knowing: `last_updated` is stale for some categories (seen as
+        far back as 2021), so treat this as composition and context, never as a
+        live signal. See docs/CMC_API_FEEDBACK.md.
+        """
+        payload = self._get("/v1/cryptocurrency/categories", {"limit": limit}, cache_ttl=600)
+        return payload["data"]
+
     # ---- account ------------------------------------------------------------
 
     def key_info(self) -> dict:

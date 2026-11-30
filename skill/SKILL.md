@@ -26,7 +26,7 @@ Hub `find_skill` router) — see `skill.json` and `mcp_config.json`.
 
 ```bash
 pip install "mcp>=1.2.0"        # the optional `skill` extra
-python -m darwin.mcp_server      # exposes the six tools below
+python -m darwin.mcp_server      # exposes the seven tools below
 ```
 
 Tools:

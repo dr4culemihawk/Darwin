@@ -15,8 +15,19 @@ workarounds are what the docs describe.
 
 **Observed:** `/v2/cryptocurrency/ohlcv/historical` returns error **1006** (not
 available on the current plan). The same is true of `/v1/exchange/listings/latest`
-and `/v1/cryptocurrency/trending/latest`. `/v2/cryptocurrency/quotes/historical`
+and `/v1/cryptocurrency/market-pairs/latest`. `/v2/cryptocurrency/quotes/historical`
 *does* work.
+
+**Correction, re-probed while building the Round 2 screener:**
+`/v1/cryptocurrency/trending/latest` now returns **200** on the same Startup-tier
+key, and the earlier 1006 can no longer be reproduced, so it is removed from the
+blocked list above. `/v1/cryptocurrency/listings/latest` and
+`/v1/cryptocurrency/categories` also answer on this plan.
+
+Worth publishing per-endpoint availability that reflects reality: an endpoint which
+moves between tiers is invisible to a builder reading the plan matrix, and that gap
+silently costs design time — we built around a blocked `trending` endpoint that had
+already opened up.
 
 **Why it matters:** true OHLCV candles are the natural input for any backtester —
 intrabar highs/lows are what make stop-loss and take-profit rules realistic.

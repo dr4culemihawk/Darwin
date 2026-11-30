@@ -30,7 +30,7 @@ into a validated, executable strategy spec — and answers market questions dire
 - [x] **Reproducible** — `requirements.txt` + `.env.example`; `python -m scripts.demo`
       and all four tests run with **no keys** on deterministic synthetic data
 - [x] **Uses the CMC API** — 9 endpoints, evidence-captured in `docs/api-evidence/`
-- [x] **Skill / agent surface** — `skill/` (SKILL.md + skill.json + mcp_config.json), 6 MCP tools
+- [x] **Skill / agent surface** — `skill/` (SKILL.md + skill.json + mcp_config.json), 7 MCP tools
 - [x] **Live results** — dashboard data regenerated from live CMC data
       (`python -m scripts.export_dashboard`), committed at `web/public/data/darwin.json`
 - [x] **Feedback to CMC** — `docs/CMC_API_FEEDBACK.md` (6 concrete, reproducible issues)
@@ -64,7 +64,7 @@ into a validated, executable strategy spec — and answers market questions dire
 > Radar with plain-language risk labels, per-endpoint provenance and a tokenized-gold issuer
 > breakdown (XAUt vs PAXG vs …).
 >
-> All of it ships as a **6-tool MCP skill** — `evolve_strategy`, `backtest_spec`,
+> All of it ships as a **7-tool MCP skill** — `evolve_strategy`, `backtest_spec`,
 > `spec_schema`, plus `market_regime`, `rwa_snapshot` and `todays_signal`, which evaluates a
 > strategy's own rules on the latest close and tells you **enter / exit / flat at the next
 > open**, with every condition shown.

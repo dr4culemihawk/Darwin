@@ -150,6 +150,40 @@ def todays_signal(spec_json: str, synthetic: bool = False) -> dict:
     return champion_signal(spec, data, signals)
 
 
+@mcp.tool()
+def market_screener(
+    spec_json: str = "",
+    universe_size: int = 25,
+    evaluate: int = 12,
+    sort: str = "volume_24h",
+    synthetic: bool = False,
+) -> dict:
+    """Run a Darwin strategy's own buy rules across CMC's live top-volume coins.
+
+    NEW for Round 2. CMC's `/v1/cryptocurrency/listings/latest` chooses the
+    candidates — ranked by traded volume, stablecoins filtered out — and the
+    strategy's own entry rules grade each coin on its own history. The result is
+    graded (`entryPassed` of `entryTotal`) rather than a black-box yes/no, so a
+    caller can see how close each coin came.
+
+    Pass `spec_json` to screen with a specific strategy; omit it to use the locked
+    champion. Nothing here is backtested: the listings endpoint has no historical
+    series, so this ranks today's market and makes no claim about tomorrow.
+    """
+    from .screener import screen
+
+    spec = StrategySpec.from_json(spec_json) if spec_json.strip() else None
+    if spec is not None:
+        spec.validate()
+    return screen(
+        spec=spec,
+        universe_size=universe_size,
+        evaluate=evaluate,
+        sort=sort,
+        force_synthetic=synthetic or not settings.has_cmc,
+    )
+
+
 def main() -> None:
     mcp.run()
 

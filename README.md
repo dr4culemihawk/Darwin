@@ -64,7 +64,8 @@ docs and dashboard.
 | **Regime Radar** — BTC/ETH dominance, 30-day dominance trend, total/altcoin market cap, CMC100 index, tokenized gold, with a plain-language risk label and per-endpoint provenance | `/v1/global-metrics/*`, `/v3/index/cmc100-latest`, `/v5/real-world-assets/*` | A macro read anyone can audit: every number shows the endpoint it came from |
 | **Today's champion signal** — the champion's own condition tree evaluated on the latest closed bar, per symbol, with every operand and truth value | `darwin/regime.py:champion_signal`, `todays_signal` MCP tool | Turns "a strategy" into an answer: *enter / exit / flat at the next open*, and it can't drift from what a backtest would say — it calls the same `eval_condition` |
 | **Tokenized-gold issuer panel** — XAUt vs PAXG vs … market-cap shares, plus an RWA leaderboard by 24h tokenized volume | `/v5/real-world-assets/quotes/latest`, `/assets/list` | The safe haven, on-chain: who issues it, how concentrated it is, what real capital is doing |
-| **3 new MCP tools** — `market_regime`, `rwa_snapshot`, `todays_signal` | `darwin/mcp_server.py`, `skill/` | The Round 2 surface is callable by any agent, not just rendered |
+| **Market screener** — CMC's live top-volume coins, stablecoins filtered out, graded by the champion's own buy rules with `entryPassed` of `entryTotal` per coin | `/v1/cryptocurrency/listings/latest`, `darwin/screener.py`, `market_screener` MCP tool | CMC decides *what* to look at; the already-validated rules decide *whether* to act. It states plainly that it is not backtested |
+| **4 new MCP tools** — `market_regime`, `rwa_snapshot`, `todays_signal`, `market_screener` | `darwin/mcp_server.py`, `skill/` | The Round 2 surface is callable by any agent, not just rendered |
 | **API evidence pack + feedback** — 9 real captured responses and a written report of API quirks found | `scripts/api_evidence.py`, `docs/` | Claims are verifiable, and the feedback is what Round 2 asks builders for |
 | **Freshness guard** — candle sources whose last bar is >3 days old are rejected, never passed off as today's market | `darwin/data_source.py` | A stale cache looks identical to a live response; this is how we stopped shipping June candles |
 
@@ -82,7 +83,7 @@ adherence, on a held-out market window* — here is how Darwin answers each:
 | **Drawdown** | The backtester runs a real risk engine (per-position stops/take-profits, trailing stops, a portfolio max-drawdown kill-switch). |
 | **Rule adherence** | User risk rules are first-class and scored: adherence is **squared** in fitness, so a strategy that fights its own rules is crushed. |
 | **CMC-native, Round 2 depth** | Daily candles, the proprietary **Fear & Greed Index**, **global metrics** (BTC dominance + trend), **tokenized gold** (crypto-vs-gold risk appetite), the **CMC100 index** and the **RWA screener** — 9 documented endpoints, evidence-pack captured. |
-| **Deliverable format** | A backtestable JSON spec **and** a **6-tool MCP Skill** any agent or the CMC Agent Hub can invoke — including three tools that answer market questions directly. |
+| **Deliverable format** | A backtestable JSON spec **and** a **7-tool MCP Skill** any agent or the CMC Agent Hub can invoke — including three tools that answer market questions directly. |
 | **Honesty** | Failed experiments are written down, not buried: the Round 2 re-evolution is below, including the candidate we rejected. |
 
 ---
@@ -340,7 +341,7 @@ with `python -m scripts.export_dashboard` (pins the CMC-only source and rejects 
 | CMC daily candles, Fear & Greed, global metrics, RWA, CMC100 | ✅ live API (9 endpoints evidence-captured) |
 | Round 2 regime radar + today's signal | ✅ live, with per-endpoint provenance |
 | On-chain ERC-8004 identity | ✅ real BSC-testnet transaction (agent #1467) |
-| 6-tool MCP skill | ✅ callable |
+| 7-tool MCP skill | ✅ callable |
 | Round 2 re-evolved candidate | ⚠️ rejected — lost −2.3% on the held-out test window (reported, not adopted) |
 | TWAK swap execution | ⚠️ auth + asset resolution live; route computation gated on portal tier → dry-run plan |
 
@@ -358,7 +359,7 @@ darwin/
   data_source.py data chain (cmc_quotes → ohlcv → binance → synthetic) + freshness guard
   execute/       TWAK gateway + execution adapter
   identity/      BNB ERC-8004 on-chain identity
-  mcp_server.py  Darwin as a 6-tool MCP Skill
+  mcp_server.py  Darwin as a 7-tool MCP Skill
   cli.py         evolve / backtest / regime / execute / register
 skill/           SKILL.md + skill.json + mcp_config.json — the CMC Skill package
 strategies/      a sample evolved champion + its report

@@ -84,8 +84,8 @@ export function Evidence({ identity }: { identity: Identity }) {
           delay={220}
           link={{ href: `${GITHUB}/tree/main/skill`, label: "Open the skill package" }}
         >
-          Six MCP tools: breed a strategy, backtest one, read the market regime, check tokenized gold, get today&apos;s
-          signal, and read the strategy format.
+          Seven MCP tools: breed a strategy, backtest one, read the market regime, check tokenized gold, get
+          today&apos;s signal, screen CMC&apos;s live top-volume coins, and read the strategy format.
         </Item>
       </div>
     </section>

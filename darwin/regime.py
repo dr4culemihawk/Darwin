@@ -421,16 +421,22 @@ def champion_signal(
     spec: StrategySpec,
     data: dict[str, pd.DataFrame],
     signals: dict[str, pd.Series] | None = None,
+    universe: list[str] | None = None,
 ) -> dict[str, Any]:
     """What the champion's rules say at the latest close — per symbol.
 
     Mirrors the backtester's convention exactly: conditions are evaluated on the
     close of the last bar and any resulting order executes at the NEXT open. So
     `action="enter"` means an entry would fire at the next open.
+
+    `universe` defaults to the spec's own list. Pass it to ask the *same*, already
+    validated rules about a different candidate set — the screener does this with
+    CMC's live top-volume coins. The rules never change; only who they are asked
+    about does.
     """
     signals = signals or {}
     per_symbol = []
-    for sym in spec.universe:
+    for sym in (universe or spec.universe):
         df = data.get(sym)
         if df is None or df.empty:
             per_symbol.append({"symbol": sym, "action": "no_data", "asOf": None, "entry": [], "exit": []})

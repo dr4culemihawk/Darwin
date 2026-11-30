@@ -202,6 +202,39 @@ def cmd_regime(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_screen(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from .screener import screen
+
+    result = screen(
+        spec_path=args.spec or None,
+        universe_size=args.universe_size,
+        evaluate=args.evaluate,
+        bars=args.bars,
+        sort=args.sort,
+        force_synthetic=args.synthetic,
+    )
+    if args.json:
+        _print(_json.dumps(result, indent=2))
+        return 0
+
+    _print(f"Darwin screen  |  {result['asOf']}  |  {result['source']}")
+    _print(f"  {result['summary']}")
+    _print("")
+    _print(f"  {'coin':<7}{'buy rules':<11}{'24h':>9}{'volume 24h':>17}")
+    for a in result["actions"]:
+        chg = "n/a" if a.get("change24h") is None else f"{a['change24h']:+.2f}%"
+        vol = a.get("volume24h")
+        vol_s = "n/a" if vol is None else f"${vol:,.0f}"
+        rules = f"{a['entryPassed']}/{a['entryTotal']}"
+        _print(f"  {a['symbol']:<7}{rules:<11}{chg:>9}{vol_s:>17}")
+    _print("")
+    _print("  'buy rules' = how many of the champion's entry conditions pass on the last close.")
+    _print("  A coin qualifies only when all of them do. Nothing here is backtested.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="darwin", description="Evolutionary trading-strategy foundry")
     sub = p.add_subparsers(dest="command", required=True)
@@ -232,6 +265,16 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--json", action="store_true", help="machine-readable output")
     g.add_argument("--synthetic", action="store_true", help="force offline data")
     g.set_defaults(func=cmd_regime)
+
+    s = sub.add_parser("screen", help="run the champion's rules across CMC's live top-volume coins")
+    s.add_argument("--spec", default="strategies/sample-champion.json")
+    s.add_argument("--universe-size", type=int, default=25, help="candidates CMC returns")
+    s.add_argument("--evaluate", type=int, default=12, help="candidates given a full history fetch")
+    s.add_argument("--bars", type=int, default=364)
+    s.add_argument("--sort", default="volume_24h", help="volume_24h | market_cap | percent_change_24h")
+    s.add_argument("--json", action="store_true", help="machine-readable output")
+    s.add_argument("--synthetic", action="store_true", help="force offline data")
+    s.set_defaults(func=cmd_screen)
 
     x = sub.add_parser("execute", help="execute the champion via Trust Wallet Agent Kit")
     x.add_argument("--spec", required=True)
