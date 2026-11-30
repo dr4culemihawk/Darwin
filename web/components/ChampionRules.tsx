@@ -31,22 +31,28 @@ export function ChampionRules({ champion }: { champion: Champion }) {
         </>
       }
     >
-      <p className="max-w-[40ch] font-serif text-[1.375rem] leading-[1.5] text-bone first-letter:uppercase">
-        Buy when {buy}.
-      </p>
-      <p className="mt-4 max-w-[40ch] font-serif text-[1.375rem] leading-[1.5] text-bone">Sell when {sell}.</p>
+      {/* Gold is the champion's colour, so it earns one hairline here and nowhere else. */}
+      <div className="relative rounded-2xl border border-rule bg-basalt-raised/50 p-6 sm:p-8">
+        <span aria-hidden="true" className="absolute inset-y-6 left-0 w-px bg-gradient-to-b from-transparent via-gold/60 to-transparent" />
 
-      <dl className="mt-8 grid grid-cols-1 gap-x-10 gap-y-4 text-[15px] sm:grid-cols-2 lg:grid-cols-3">
+        <p className="max-w-[46ch] font-serif text-[1.375rem] leading-[1.55] text-bone first-letter:uppercase">
+          Buy when {buy}.
+        </p>
+        <div aria-hidden="true" className="my-5 h-px bg-rule/70" />
+        <p className="max-w-[46ch] font-serif text-[1.375rem] leading-[1.55] text-bone">Sell when {sell}.</p>
+      </div>
+
+      <dl className="mt-8 grid grid-cols-1 gap-x-10 gap-y-5 text-[15px] sm:grid-cols-2 lg:grid-cols-3">
         {risk.map(([k, v]) => (
           <div key={k}>
-            <dt className="text-mist">{k}</dt>
-            <dd className="mt-0.5 text-bone">{v}</dd>
+            <dt className="text-[13px] text-mist">{k}</dt>
+            <dd className="mt-1 text-bone">{v}</dd>
           </div>
         ))}
       </dl>
 
       {champion.rationale && (
-        <p className="mt-8 max-w-[68ch] leading-relaxed text-mist">
+        <p className="mt-9 max-w-[66ch] border-t border-rule/70 pt-6 leading-relaxed text-mist">
           <span className="text-bone">Why it works this way: </span>
           {champion.rationale}
         </p>

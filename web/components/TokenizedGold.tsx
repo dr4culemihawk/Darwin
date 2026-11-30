@@ -1,4 +1,7 @@
+"use client";
+
 import type { Rwa } from "@/lib/data";
+import { useReveal } from "./ui/Reveal";
 
 function money(v: number | null) {
   if (v == null) return "n/a";
@@ -16,9 +19,10 @@ export function TokenizedGold({ rwa }: { rwa: Rwa }) {
   const issuers = rwa.issuers.filter((i) => (i.marketCap ?? 0) > 0);
   const others = rwa.leaderboard.filter((r) => r.symbol !== a.symbol).slice(0, 5);
   const change = a.change30d;
+  const { ref, inView } = useReveal<HTMLDivElement>();
 
   return (
-    <div>
+    <div ref={ref}>
       <h3 className="font-serif text-[1.375rem] leading-tight text-bone">Tokenized gold, the safe haven on-chain</h3>
       <p className="mt-2 max-w-[62ch] leading-relaxed text-mist">
         {money(a.marketCap)} of gold is held as tokens, at{" "}
@@ -31,8 +35,8 @@ export function TokenizedGold({ rwa }: { rwa: Rwa }) {
         . When gold outruns crypto, Darwin reads the market as defensive.
       </p>
 
-      <ul className="mt-5 space-y-3.5">
-        {issuers.map((i) => {
+      <ul className="mt-6 space-y-4">
+        {issuers.map((i, idx) => {
           const share = (i.share ?? 0) * 100;
           return (
             <li key={`${i.symbol}-${i.issuer}`}>
@@ -41,13 +45,16 @@ export function TokenizedGold({ rwa }: { rwa: Rwa }) {
                   <span className="text-bone">{i.symbol}</span>
                   <span className="ml-2 text-mist">{i.issuer}</span>
                 </span>
-                <span className="shrink-0 text-bone">
+                <span className="figure shrink-0 text-bone">
                   {money(i.marketCap)}
-                  <span className="ml-2 inline-block w-14 text-right text-mist">{share.toFixed(1)}%</span>
+                  <span className="ml-3 inline-block w-14 text-right text-mist">{share.toFixed(1)}%</span>
                 </span>
               </div>
-              <div className="mt-1.5 h-1 rounded-full bg-rule" aria-hidden="true">
-                <div className="h-full rounded-full bg-bone/70" style={{ width: `${Math.max(0.6, share)}%` }} />
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-rule/80" aria-hidden="true">
+                <div
+                  className={`h-full rounded-full bg-bone/70 ${inView ? "bar-grow" : ""}`}
+                  style={{ width: `${Math.max(0.6, share)}%`, ["--bar-delay" as string]: `${idx * 90}ms` }}
+                />
               </div>
             </li>
           );
@@ -56,16 +63,18 @@ export function TokenizedGold({ rwa }: { rwa: Rwa }) {
 
       {others.length > 0 && (
         <>
-          <h4 className="mt-8 text-[15px] font-medium text-bone">Other real-world assets with the most volume today</h4>
-          <table className="mt-2 w-full border-collapse text-[15px]">
+          <h4 className="mt-10 border-t border-rule/70 pt-6 text-[15px] font-medium text-bone">
+            Other real-world assets with the most volume today
+          </h4>
+          <table className="mt-3 w-full border-collapse text-[15px]">
             <tbody>
               {others.map((r) => (
-                <tr key={r.symbol}>
-                  <td className="border-t border-rule py-2.5 pr-4">
+                <tr key={r.symbol} className="transition-colors duration-300 hover:bg-bone/[0.02]">
+                  <td className="border-t border-rule/70 py-3 pr-4">
                     <span className="text-bone">{r.symbol}</span>
                     <span className="ml-2 text-mist">{r.name}</span>
                   </td>
-                  <td className="whitespace-nowrap border-t border-rule py-2.5 text-right text-bone">
+                  <td className="figure whitespace-nowrap border-t border-rule/70 py-3 text-right text-bone">
                     {money(r.volume24h)} <span className="text-mist">traded</span>
                   </td>
                 </tr>

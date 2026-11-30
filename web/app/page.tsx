@@ -6,9 +6,20 @@ import { Hero } from "@/components/Hero";
 import { MarketToday } from "@/components/MarketToday";
 import { Verdict } from "@/components/Verdict";
 import { data } from "@/lib/data";
+import { liveRegime, liveRwa } from "@/lib/cmc";
 
-export default function Page() {
-  const { champion, equity, oos, history, fearGreed, identity, meta, regime, rwa, todaySignal } = data;
+// New for Build with CMC Round 2: the market + gold panels read CMC live every
+// five minutes instead of only when the export script runs. If CMC is down or
+// the key is missing, both fall back to the numbers baked into darwin.json.
+export const revalidate = 300;
+
+export default async function Page() {
+  const { champion, equity, oos, history, fearGreed, identity, meta, todaySignal } = data;
+
+  const [liveReg, liveGold] = await Promise.all([liveRegime(), liveRwa()]);
+  const regime = liveReg ?? data.regime;
+  const rwa = liveGold ?? data.rwa;
+
   const asOf = regime?.asOf ?? equity[equity.length - 1]?.date ?? "";
 
   return (

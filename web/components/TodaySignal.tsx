@@ -21,13 +21,17 @@ function Rule({ kind, leaf, indicators }: { kind: "Buy" | "Sell"; leaf: SignalLe
         ? fmt(leaf.leftValue)
         : "";
   return (
-    <li className="flex items-baseline justify-between gap-4 border-t border-rule py-2.5">
+    <li className="flex items-baseline justify-between gap-4 border-t border-rule/70 py-3">
       <span className="min-w-0">
         <span className="text-mist">{kind} if </span>
         {leafText({ left: leaf.left, op: leaf.op, right: leaf.right }, indicators)}
-        {values && <span className="ml-2 text-[13px] text-mist">now {values}</span>}
+        {values && <span className="ml-2 text-[13px] text-mist/80">now {values}</span>}
       </span>
-      <span className={`shrink-0 ${state === "yes" ? "font-medium text-emerald" : state === "unknown" ? "text-gold-soft" : "text-mist"}`}>
+      <span
+        className={`shrink-0 text-[13px] uppercase tracking-[0.06em] ${
+          state === "yes" ? "font-medium text-emerald" : state === "unknown" ? "text-gold-soft" : "text-mist"
+        }`}
+      >
         {state}
       </span>
     </li>
@@ -55,16 +59,14 @@ export function TodaySignal({
   const n = signal.actions.length;
 
   return (
-    <div className="rounded-xl border border-rule bg-basalt-raised p-5 sm:p-6">
+    <div className="rounded-2xl border border-rule bg-basalt-raised/50 p-6 sm:p-8">
       <h3 className="text-base font-medium text-bone">What the champion would do at the next open</h3>
-      <p className="mt-1.5 text-[15px] leading-relaxed text-mist">
-        {buys.length
-          ? `Buy signal on ${buys.join(", ")}. `
-          : `No buy signal today, so it stays out of all ${n} coins. `}
+      <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-mist">
+        {buys.length ? `Buy signal on ${buys.join(", ")}. ` : `No buy signal today, so it stays out of all ${n} coins. `}
         These are its own rules, checked on the {signal.asOf} close. Choose a coin to see each one.
       </p>
 
-      <div role="group" aria-label="Coins" className="mt-4 flex flex-wrap gap-2">
+      <div role="group" aria-label="Coins" className="mt-5 flex flex-wrap gap-2">
         {signal.actions.map((a) => {
           const pressed = a.symbol === sym;
           return (
@@ -73,9 +75,12 @@ export function TodaySignal({
               type="button"
               aria-pressed={pressed}
               onClick={() => setSym(a.symbol)}
-              className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
-                pressed ? "border-bone bg-bone/[0.06] text-bone" : "border-rule text-bone hover:border-mist"
+              className={`rounded-full border px-3.5 py-1.5 text-sm transition-all duration-300 ${
+                pressed
+                  ? "border-bone/80 bg-bone/[0.07] text-bone"
+                  : "border-rule text-bone hover:-translate-y-px hover:border-mist"
               }`}
+              style={{ transitionTimingFunction: "var(--ease-state)" }}
             >
               {a.symbol} <span className={`ml-1 ${ACTION[a.action].cls}`}>{ACTION[a.action].label}</span>
             </button>
@@ -84,7 +89,7 @@ export function TodaySignal({
       </div>
 
       {current && (
-        <div className="mt-5 grid gap-x-8 text-[15px] sm:grid-cols-2 [&>*]:min-w-0" aria-live="polite">
+        <div className="mt-6 grid gap-x-10 text-[15px] sm:grid-cols-2 [&>*]:min-w-0" aria-live="polite">
           <ul>
             {current.entry.map((l, i) => (
               <Rule key={`e${i}`} kind="Buy" leaf={l} indicators={indicators} />
@@ -97,7 +102,8 @@ export function TodaySignal({
           </ul>
         </div>
       )}
-      <p className="mt-4 text-[13px] text-mist">
+
+      <p className="mt-5 text-[13px] text-mist">
         A buy needs {entryMode === "all" ? "every buy rule" : "any one buy rule"} to say yes; a sell needs{" "}
         {exitMode === "any" ? "any one sell rule" : "every sell rule"}.
       </p>

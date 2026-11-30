@@ -44,7 +44,17 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
+      <head>
+        {/*
+          Scroll reveals only ever hide content when JS is actually running: the
+          CSS gates on [data-js]. Without this, a crawler, a failed bundle or a
+          text browser would get a blank page instead of a readable one.
+        */}
+        <script
+          dangerouslySetInnerHTML={{ __html: "document.documentElement.setAttribute('data-js','')" }}
+        />
+      </head>
       <body className="font-sans">{children}</body>
     </html>
   );

@@ -9,9 +9,9 @@ import type { Generation } from "@/lib/data";
  * readable at phone widths instead of scaling down with the drawing.
  */
 
-const W = 640;
-const H = 300;
-const PAD = { l: 8, r: 8, t: 22, b: 14 };
+const W = 660;
+const H = 320;
+const PAD = { l: 8, r: 10, t: 26, b: 18 };
 
 /** Deterministic PRNG so server and client render the same dots. */
 function rng(seed: number) {
@@ -53,6 +53,9 @@ export function LineageChart({ history }: { history: Generation[] }) {
 
   const pts = history.map((h, i) => [x(i), y(h.best_fitness)] as const);
   const d = "M " + pts.map(([a, b]) => `${a.toFixed(1)} ${b.toFixed(1)}`).join(" L ");
+  const area = `M ${pts[0][0].toFixed(1)} ${y(0).toFixed(1)} L ${pts
+    .map(([a, b]) => `${a.toFixed(1)} ${b.toFixed(1)}`)
+    .join(" L ")} L ${pts[n - 1][0].toFixed(1)} ${y(0).toFixed(1)} Z`;
   const len = pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 4);
 
   // Explain the biggest single jump: which new parent arrived by crossover.
@@ -73,9 +76,25 @@ export function LineageChart({ history }: { history: Generation[] }) {
     <figure className="m-0">
       <div className="relative ml-9">
         <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full overflow-visible" aria-hidden="true">
+          <defs>
+            <linearGradient id="lineage-wash" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#F0B90B" stopOpacity={0.18} />
+              <stop offset="100%" stopColor="#F0B90B" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+
           {ticks.map((t) => (
-            <line key={t} x1={0} x2={W} y1={y(t)} y2={y(t)} stroke="#2C303A" strokeWidth={1} />
+            <line
+              key={t}
+              x1={0}
+              x2={W}
+              y1={y(t)}
+              y2={y(t)}
+              stroke={t === 0 ? "#3A3F4B" : "#2C303A"}
+              strokeWidth={1}
+            />
           ))}
+
           {dots.map((p, i) => (
             <circle
               key={i}
@@ -85,9 +104,12 @@ export function LineageChart({ history }: { history: Generation[] }) {
               cy={p.cy.toFixed(1)}
               r={3.2}
               fill="#8C93A0"
-              fillOpacity={0.45}
+              fillOpacity={0.42}
             />
           ))}
+
+          <path d={area} fill="url(#lineage-wash)" stroke="none" />
+
           <path
             className="lineage-line"
             style={{ ["--len" as string]: len.toFixed(0) }}
@@ -98,7 +120,10 @@ export function LineageChart({ history }: { history: Generation[] }) {
             strokeLinejoin="round"
             strokeLinecap="round"
           />
-          <circle className="lineage-late" cx={cx} cy={cy} r={7} fill="#F0B90B" />
+
+          {/* The champion: a still centre with one ring of light around it. */}
+          <circle className="lineage-halo" cx={cx} cy={cy} r={15} fill="#F0B90B" fillOpacity={0.14} />
+          <circle className="lineage-late" cx={cx} cy={cy} r={6.5} fill="#F0B90B" />
         </svg>
 
         {ticks.map((t) => (
@@ -110,15 +135,17 @@ export function LineageChart({ history }: { history: Generation[] }) {
             {t.toFixed(2)}
           </span>
         ))}
+
         <span
-          className="lineage-late absolute -translate-y-full whitespace-nowrap pb-3 text-sm text-bone"
+          className="lineage-late absolute -translate-y-full whitespace-nowrap pb-4 text-sm text-bone"
           style={{ right: `${100 - (cx / W) * 100}%`, top: pctY(cy) }}
         >
           the champion
         </span>
+
         {newcomer && (
           <span
-            className="lineage-late absolute hidden max-w-[46%] pl-3 pt-3 text-xs leading-snug text-mist sm:block"
+            className="lineage-late absolute hidden max-w-[46%] pl-3 pt-4 text-xs leading-snug text-mist sm:block"
             style={{ left: pctX(pts[jump][0]), top: pctY(pts[jump][1]) }}
           >
             generation {jump}: crossed with {newcomer}
@@ -126,7 +153,7 @@ export function LineageChart({ history }: { history: Generation[] }) {
         )}
       </div>
 
-      <div className="relative ml-9 mt-2 h-5 text-xs text-mist">
+      <div className="relative ml-9 mt-3 h-5 text-xs text-mist">
         {history.map((h, i) => (
           <span key={h.generation} className="absolute -translate-x-1/2" style={{ left: pctX(x(i)) }}>
             {i}
@@ -134,17 +161,18 @@ export function LineageChart({ history }: { history: Generation[] }) {
         ))}
       </div>
 
-      <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13px] text-mist">
+      <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-rule/60 pt-4 text-[13px] text-mist">
         <span className="flex flex-wrap gap-x-5 gap-y-1">
           <span className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-mist/60" /> a candidate strategy
+            <span className="h-1.5 w-1.5 rounded-full bg-mist/60" /> a candidate strategy
           </span>
           <span className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-gold" /> the best of each generation
+            <span className="h-1.5 w-1.5 rounded-full bg-gold" /> the best of each generation
           </span>
         </span>
         <span>fitness score by generation</span>
       </figcaption>
+
       <p className="sr-only">
         Over {n} generations the best strategy&apos;s fitness rose from {history[0].best_fitness.toFixed(2)} to{" "}
         {history[n - 1].best_fitness.toFixed(2)}, while the population average rose from{" "}
