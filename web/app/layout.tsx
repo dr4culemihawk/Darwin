@@ -22,7 +22,7 @@ const DESC =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESC,
-  metadataBase: new URL("https://darwin-foundry.vercel.app"),
+  metadataBase: new URL("https://darwin-green.vercel.app"),
   applicationName: "Darwin",
   keywords: ["CoinMarketCap", "trading strategy", "genetic algorithm", "backtest", "AI agent", "MCP", "BNB Chain"],
   openGraph: { title: TITLE, description: DESC, type: "website" },

@@ -12,7 +12,7 @@
 [![On-chain](https://img.shields.io/badge/BNB-ERC--8004_agent_%231467-success?style=flat-square)](https://testnet.bscscan.com/tx/0x8f3c609817ab889d7160d3b4583e4d757bae873456b885d219cf3163ed8fdc7a)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)](LICENSE)
 
-**[▶ Live dashboard](https://darwin-foundry.vercel.app)**  ·  **[Champion spec](strategies/sample-champion.json)**  ·  **[API evidence pack](docs/api-evidence/README.md)**  ·  **[CMC API feedback](docs/CMC_API_FEEDBACK.md)**
+**[▶ Live dashboard](https://darwin-green.vercel.app)**  ·  **[Champion spec](strategies/sample-champion.json)**  ·  **[API evidence pack](docs/api-evidence/README.md)**  ·  **[CMC API feedback](docs/CMC_API_FEEDBACK.md)**
 
 </div>
 
