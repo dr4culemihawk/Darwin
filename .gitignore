@@ -46,3 +46,4 @@ desktop.ini
 # local design mockups and screenshots
 design-preview/
 .playwright-mcp/
+tests/parity/out/

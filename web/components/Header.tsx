@@ -6,8 +6,10 @@ import { GITHUB } from "@/lib/site";
 
 const NAV = [
   { href: "#verdict", label: "Verdict" },
-  { href: "#market", label: "Market today" },
+  { href: "#record", label: "Track record" },
+  { href: "#market", label: "Market" },
   { href: "#rules", label: "The rules" },
+  { href: "#idea", label: "Try an idea" },
   { href: "#evidence", label: "Evidence" },
 ];
 
@@ -132,7 +134,7 @@ export function Header() {
 
         {/* Desktop navigation, with an indicator that travels between sections. */}
         <nav aria-label="Sections" className="hidden items-center gap-8 text-sm md:flex">
-          <div ref={navRef} className="relative flex items-center gap-7">
+          <div ref={navRef} className="relative flex items-center gap-6">
             {NAV.map((n) => (
               <a
                 key={n.href}

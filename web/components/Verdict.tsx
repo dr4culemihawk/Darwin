@@ -1,4 +1,4 @@
-import type { EquityPoint, Metrics, OOS } from "@/lib/data";
+import type { EquityPoint, HoldStats, Metrics, OOS } from "@/lib/data";
 import { EquityCurve } from "./EquityCurve";
 import { Band } from "./ui/Band";
 import { CountUp } from "./ui/Motion";
@@ -54,7 +54,60 @@ function Column({ title, m, unseen }: { title: string; m: Metrics; unseen?: bool
   );
 }
 
-export function Verdict({ oos, equity, bars, asOf }: { oos: OOS; equity: EquityPoint[]; bars: number; asOf: string }) {
+/** Compare the champion with simply holding the same coins over the same months. */
+function holdSentence(o: Metrics, h: HoldStats): string {
+  const ret = signedPct(h.basketReturn);
+  const dip = signedPct(h.basketMaxDrawdown).replace("+", "");
+  const beat = o.totalReturn > h.basketReturn;
+  const safer = Math.abs(o.maxDrawdown) < Math.abs(h.basketMaxDrawdown);
+  if (beat && safer) return `That beats simply holding the same ${Object.keys(h.perCoin).length} coins, which returned ${ret} and at one point were down ${dip}.`;
+  if (!beat && safer)
+    return `Simply holding the same ${Object.keys(h.perCoin).length} coins returned ${ret}, more than Darwin, but at one point they were down ${dip}. Darwin gave up return for a much smaller fall.`;
+  if (beat) return `That beats holding the same coins (${ret}), though its worst dip was deeper.`;
+  return `Simply holding the same coins did better on these months (${ret}). Here, the strategy added nothing.`;
+}
+
+function HoldRow({ h }: { h: HoldStats }) {
+  const items: [string, number, boolean][] = [
+    ["Return", h.basketReturn * 100, true],
+    ["Worst dip", h.basketMaxDrawdown * 100, false],
+    ...(h.btcReturn != null ? ([["BTC alone", h.btcReturn * 100, true]] as [string, number, boolean][]) : []),
+  ];
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-5 sm:px-8">
+      <p className="flex items-center gap-2 text-[13px] text-mist">
+        <span aria-hidden="true" className="h-0 w-4 border-t border-dashed border-mist" />
+        Holding all {Object.keys(h.perCoin).length} coins, same months
+      </p>
+      <dl className="flex flex-wrap gap-x-8 gap-y-2 text-[15px]">
+        {items.map(([k, v, signed]) => (
+          <div key={k} className="flex items-baseline gap-2">
+            <dt className="text-mist">{k}</dt>
+            <dd className="figure text-bone">
+              <CountUp to={v} decimals={1} suffix="%" signed={signed} delay={0.4} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+export function Verdict({
+  oos,
+  equity,
+  bars,
+  asOf,
+  hold,
+  holdEquity,
+}: {
+  oos: OOS;
+  equity: EquityPoint[];
+  bars: number;
+  asOf: string;
+  hold?: HoldStats;
+  holdEquity?: EquityPoint[];
+}) {
   const o = oos.outOfSample;
   const cashShare = Math.round((1 - o.exposure) * 100);
   const quietDesignHalf = oos.inSample.numTrades === 0;
@@ -74,14 +127,20 @@ export function Verdict({ oos, equity, bars, asOf }: { oos: OOS; equity: EquityP
         It made {o.numTrades} {o.numTrades === 1 ? "trade" : "trades"} and spent {cashShare}% of the time in cash. That
         is a careful strategy, not a fast one: it waits for every signal to agree, and in a falling market they rarely do.
       </p>
+      {hold && <p className="mt-3 max-w-[60ch] leading-relaxed text-bone/90">{holdSentence(o, hold)}</p>}
 
       <div className="mt-9 grid overflow-hidden rounded-2xl border border-rule sm:grid-cols-2 sm:[&>*+*]:border-l [&>*+*]:border-t sm:[&>*+*]:border-t-0 [&>*]:border-rule">
         <Column title="Held-out months, never seen" m={o} unseen />
         <Column title="Design months" m={oos.inSample} />
+        {hold && (
+          <div className="sm:col-span-2 sm:!border-l-0 sm:!border-t">
+            <HoldRow h={hold} />
+          </div>
+        )}
       </div>
 
       <div className="mt-10">
-        <EquityCurve equity={equity} splitDate={oos.splitDate} />
+        <EquityCurve equity={equity} splitDate={oos.splitDate} bench={holdEquity} />
       </div>
 
       {quietDesignHalf && (

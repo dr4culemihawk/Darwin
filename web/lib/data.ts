@@ -205,6 +205,22 @@ export interface OOS {
   outOfSample: Metrics;
 }
 
+/** Equal-weight buy-and-hold of the same coins: the yardstick for the champion. */
+export interface HoldStats {
+  from: string;
+  to: string;
+  basketReturn: number;
+  basketMaxDrawdown: number;
+  perCoin: Record<string, number>;
+  btcReturn?: number;
+}
+
+export interface Benchmark {
+  outOfSample: HoldStats | Record<string, never>;
+  full: HoldStats | Record<string, never>;
+  equity: EquityPoint[];
+}
+
 export interface DarwinData {
   champion: Champion;
   metrics: Metrics;
@@ -218,6 +234,7 @@ export interface DarwinData {
   regime?: Regime;
   rwa?: Rwa;
   todaySignal?: TodaySignal;
+  benchmark?: Benchmark;
 }
 
 export const data = darwin as DarwinData;
