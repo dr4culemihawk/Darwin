@@ -12,13 +12,21 @@ function money(v: number | null) {
   return `$${v.toFixed(0)}`;
 }
 
-/** Tokenized gold: who issues it and how concentrated it is, plus the RWA
- *  assets absorbing the most real volume today. */
-export function TokenizedGold({ rwa }: { rwa: Rwa }) {
+/** Tokenized gold: who issues it and how concentrated it is. */
+export function TokenizedGold({
+  rwa,
+  price: regimePrice,
+  change30d,
+}: {
+  rwa: Rwa;
+  /** The same gold price the market table shows, so the page never disagrees with itself. */
+  price?: number | null;
+  change30d?: number | null;
+}) {
   const a = rwa.asset;
   const issuers = rwa.issuers.filter((i) => (i.marketCap ?? 0) > 0);
-  const others = rwa.leaderboard.filter((r) => r.symbol !== a.symbol).slice(0, 5);
-  const change = a.change30d;
+  const price = regimePrice ?? a.price;
+  const change = change30d ?? a.change30d;
   const { ref, inView } = useReveal<HTMLDivElement>();
 
   return (
@@ -26,7 +34,7 @@ export function TokenizedGold({ rwa }: { rwa: Rwa }) {
       <h3 className="font-serif text-[1.375rem] leading-tight text-bone">Tokenized gold, the safe haven on-chain</h3>
       <p className="mt-2 max-w-[62ch] leading-relaxed text-mist">
         {money(a.marketCap)} of gold is held as tokens, at{" "}
-        {a.price != null ? a.price.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }) : "n/a"} an ounce
+        {price != null ? price.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }) : "n/a"} an ounce
         {change != null && (
           <>
             , {change >= 0 ? "up" : "down"} {Math.abs(change).toFixed(1)}% in 30 days
@@ -39,7 +47,7 @@ export function TokenizedGold({ rwa }: { rwa: Rwa }) {
         {issuers.map((i, idx) => {
           const share = (i.share ?? 0) * 100;
           return (
-            <li key={`${i.symbol}-${i.issuer}`}>
+            <li key={`${i.symbol}-${i.issuer}`} className="group">
               <div className="flex items-baseline justify-between gap-4 text-[15px]">
                 <span className="min-w-0">
                   <span className="text-bone">{i.symbol}</span>
@@ -52,7 +60,7 @@ export function TokenizedGold({ rwa }: { rwa: Rwa }) {
               </div>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-rule/80" aria-hidden="true">
                 <div
-                  className={`h-full rounded-full bg-bone/70 ${inView ? "bar-grow" : ""}`}
+                  className={`h-full rounded-full bg-bone/70 transition-colors duration-300 group-hover:bg-bone ${inView ? "bar-grow" : ""}`}
                   style={{ width: `${Math.max(0.6, share)}%`, ["--bar-delay" as string]: `${idx * 90}ms` }}
                 />
               </div>
@@ -60,29 +68,6 @@ export function TokenizedGold({ rwa }: { rwa: Rwa }) {
           );
         })}
       </ul>
-
-      {others.length > 0 && (
-        <>
-          <h4 className="mt-10 border-t border-rule/70 pt-6 text-[15px] font-medium text-bone">
-            Other real-world assets with the most volume today
-          </h4>
-          <table className="mt-3 w-full border-collapse text-[15px]">
-            <tbody>
-              {others.map((r) => (
-                <tr key={r.symbol} className="transition-colors duration-300 hover:bg-bone/[0.02]">
-                  <td className="border-t border-rule/70 py-3 pr-4">
-                    <span className="text-bone">{r.symbol}</span>
-                    <span className="ml-2 text-mist">{r.name}</span>
-                  </td>
-                  <td className="figure whitespace-nowrap border-t border-rule/70 py-3 text-right text-bone">
-                    {money(r.volume24h)} <span className="text-mist">traded</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
-      )}
     </div>
   );
 }

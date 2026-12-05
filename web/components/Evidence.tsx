@@ -23,16 +23,21 @@ function Item({
 }) {
   return (
     <Reveal delay={delay} className="group min-w-0">
-      <h3 className="border-t border-rule/70 pt-5 text-[15px] font-medium text-bone">{title}</h3>
+      <span aria-hidden="true" className="evidence-rule block h-px bg-rule/70" />
+      <h3 className="pt-5 text-[15px] font-medium text-bone">{title}</h3>
       <div className="mt-3 text-[15px] leading-relaxed text-mist">{children}</div>
       {link && (
         <a
           href={link.href}
           target="_blank"
           rel="noreferrer"
-          className="sweep mt-4 inline-block w-fit text-[15px] text-bone"
+          className="group/link mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-rule px-4 py-2 text-[14px] text-bone transition-[border-color,background-color,transform] duration-300 hover:-translate-y-0.5 hover:border-mist hover:bg-bone/[0.04]"
         >
           {link.label}
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true" className="transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5">
+            <path d="M4 2h6v6M10 2 2.5 9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
       )}
     </Reveal>
@@ -61,13 +66,15 @@ export function Evidence({ identity }: { identity: Identity }) {
         >
           Daily prices, Fear &amp; Greed, global metrics, real-world assets and the CMC100. Real responses are saved in
           the repository, along with written feedback on the API.
-          <ul className="mt-4 space-y-1 text-[13px]">
-            {ENDPOINTS.map((e) => (
-              <li key={e} className="truncate text-mist/90">
-                {e}
-              </li>
-            ))}
-          </ul>
+          <div className="endpoint-window relative mt-4 h-[7.5rem] overflow-hidden text-[13px]">
+            <ul className="endpoint-track flex flex-col gap-1.5 pb-1.5">
+              {[...ENDPOINTS, ...ENDPOINTS].map((e, i) => (
+                <li key={i} aria-hidden={i >= ENDPOINTS.length || undefined} className="truncate text-mist/90">
+                  {e}
+                </li>
+              ))}
+            </ul>
+          </div>
         </Item>
 
         <Item

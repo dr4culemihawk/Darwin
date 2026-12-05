@@ -33,6 +33,9 @@ export function Header() {
       const max = doc.scrollHeight - doc.clientHeight;
       setProgress(max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0);
       setLifted(doc.scrollTop > 12);
+      // Back above the first section: no nav item owns the viewport.
+      const first = document.getElementById(NAV[0].href.slice(1));
+      if (first && doc.scrollTop + window.innerHeight * 0.45 < first.offsetTop) setActive("");
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(read);

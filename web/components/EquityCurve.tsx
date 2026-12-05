@@ -1,20 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { animate, useInView } from "framer-motion";
 import type { EquityPoint } from "@/lib/data";
-import { useReveal } from "./ui/Reveal";
 
 const W = 760;
-const H = 220;
+const H = 210;
 const T = 16;
 const B = 192;
 
 const GREY = "#8C93A0";
 const EMERALD = "#10B981";
-
-function lengthOf(pts: { x: number; y: number }[]) {
-  return pts.reduce((s, p, i) => (i ? s + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 1);
-}
 
 /**
  * Equity from $10,000. Grey until the held-out split, emerald after.
@@ -25,7 +21,22 @@ function lengthOf(pts: { x: number; y: number }[]) {
 export function EquityCurve({ equity, splitDate }: { equity: EquityPoint[]; splitDate?: string }) {
   const [hover, setHover] = useState<number | null>(null);
   const ref = useRef<SVGSVGElement>(null);
-  const { ref: hostRef, inView } = useReveal<HTMLElement>();
+  const hostRef = useRef<HTMLElement>(null);
+  const inView = useInView(hostRef, { once: true, margin: "0px 0px -20% 0px" });
+  // Playback progress of the draw-on, 0 → 1. Starts at 1 so the server and
+  // no-JS render show the whole curve; arms to 0 on mount.
+  const [p, setP] = useState(1);
+  const armed = useRef(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!armed.current) {
+      armed.current = true;
+      setP(0);
+    }
+    if (!inView) return;
+    const c = animate(0, 1, { duration: 3.2, delay: 0.2, ease: [0.45, 0, 0.2, 1], onUpdate: setP });
+    return () => c.stop();
+  }, [inView]);
   if (equity.length < 2) return null;
 
   const start = equity[0].value;
@@ -55,7 +66,8 @@ export function EquityCurve({ equity, splitDate }: { equity: EquityPoint[]; spli
     setHover(Math.min(equity.length - 1, Math.max(0, i)));
   }
 
-  const h = hover != null ? equity[hover] : null;
+  const drawI = Math.min(equity.length - 1, Math.round(p * (equity.length - 1)));
+  const h = hover != null ? equity[hover] : p < 1 ? equity[drawI] : null;
   const end = equity[equity.length - 1];
   const fmt = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
   const change = (v: number) => {
@@ -102,6 +114,13 @@ export function EquityCurve({ equity, splitDate }: { equity: EquityPoint[]; spli
             <stop offset="0%" stopColor={EMERALD} stopOpacity={0.22} />
             <stop offset="100%" stopColor={EMERALD} stopOpacity={0} />
           </linearGradient>
+          <clipPath id="equity-reveal">
+            <rect x={-4} y={0} width={p * W + 6} height={H} />
+          </clipPath>
+          <radialGradient id="equity-head">
+            <stop offset="0%" stopColor={EMERALD} stopOpacity={0.6} />
+            <stop offset="100%" stopColor={EMERALD} stopOpacity={0} />
+          </radialGradient>
         </defs>
 
         {/* the $10,000 line: the only reference the chart needs */}
@@ -114,25 +133,31 @@ export function EquityCurve({ equity, splitDate }: { equity: EquityPoint[]; spli
           </>
         )}
 
-        <path d={area(before)} fill="url(#equity-grey)" />
-        <path d={area(after)} fill="url(#equity-emerald)" />
+        <path d={area(before)} fill="url(#equity-grey)" clipPath="url(#equity-reveal)" />
+        <path d={area(after)} fill="url(#equity-emerald)" clipPath="url(#equity-reveal)" />
 
         <path
           d={line(before)}
           fill="none"
           stroke={GREY}
           strokeWidth={2}
-          className={inView ? "curve-draw" : undefined}
-          style={{ ["--len" as string]: lengthOf(before).toFixed(0) }}
+          clipPath="url(#equity-reveal)"
         />
         <path
           d={line(after)}
           fill="none"
           stroke={EMERALD}
           strokeWidth={2.4}
-          className={inView ? "curve-draw" : undefined}
-          style={{ ["--len" as string]: lengthOf(after).toFixed(0), animationDelay: "0.55s" }}
+          clipPath="url(#equity-reveal)"
         />
+
+        {p < 1 && (
+          <>
+            <line x1={x(drawI)} x2={x(drawI)} y1={T - 12} y2={B} stroke="#ECE8E1" strokeOpacity={0.18} />
+            <circle cx={x(drawI)} cy={y(equity[drawI].value)} r={16} fill="url(#equity-head)" />
+            <circle cx={x(drawI)} cy={y(equity[drawI].value)} r={4} fill={drawI >= si ? EMERALD : GREY} />
+          </>
+        )}
 
         {hover != null && (
           <>
@@ -141,15 +166,14 @@ export function EquityCurve({ equity, splitDate }: { equity: EquityPoint[]; spli
           </>
         )}
 
-        <text x={0} y={H - 4} fontSize={12} fill="#8C93A0">
-          {equity[0].date}
-        </text>
-        <text x={W} y={H - 4} fontSize={12} fill="#8C93A0" textAnchor="end">
-          {end.date}
-        </text>
       </svg>
+      <div className="-mt-5 flex justify-between text-[12px] text-mist">
+        <span>{equity[0].date}</span>
+        {splitDate && <span className="hidden text-emerald/80 sm:inline">held-out from {splitDate}</span>}
+        <span>{end.date}</span>
+      </div>
 
-      <figcaption className="mt-3 max-w-[70ch] text-[13px] leading-relaxed text-mist">
+      <figcaption className="mt-4 max-w-[70ch] text-[13px] leading-relaxed text-mist">
         {splitDate ? (
           <>
             The line turns <span className="text-emerald">emerald</span> where the held-out months begin, on {splitDate}.

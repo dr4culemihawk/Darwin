@@ -1,3 +1,4 @@
+import { SectionRail } from "./Motion";
 import { Reveal } from "./Reveal";
 
 /**
@@ -22,10 +23,11 @@ export function Band({
       aria-labelledby={id ? `${id}-title` : undefined}
       className="relative py-16 sm:py-20 lg:py-24"
     >
-      <div aria-hidden="true" className="band-rule absolute inset-x-0 top-0" />
+      <Reveal variant="rule" className="band-rule absolute inset-x-0 top-0">{null}</Reveal>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
-        <div className="self-start lg:sticky lg:top-24">
+        <div className="relative self-start lg:sticky lg:top-24">
+          {id && <SectionRail targetId={id} />}
           <Reveal as="h2" variant="mask" className="block">
             <span
               id={id ? `${id}-title` : undefined}
