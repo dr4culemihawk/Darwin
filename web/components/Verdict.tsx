@@ -57,7 +57,7 @@ function Column({ title, m, unseen }: { title: string; m: Metrics; unseen?: bool
 /** Compare the champion with simply holding the same coins over the same months. */
 function holdSentence(o: Metrics, h: HoldStats): string {
   const ret = signedPct(h.basketReturn);
-  const dip = signedPct(h.basketMaxDrawdown).replace("+", "");
+  const dip = `${Math.abs(h.basketMaxDrawdown * 100).toFixed(1)}%`;
   const beat = o.totalReturn > h.basketReturn;
   const safer = Math.abs(o.maxDrawdown) < Math.abs(h.basketMaxDrawdown);
   if (beat && safer) return `That beats simply holding the same ${Object.keys(h.perCoin).length} coins, which returned ${ret} and at one point were down ${dip}.`;
