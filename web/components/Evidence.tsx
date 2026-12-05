@@ -2,12 +2,23 @@ import type { Identity } from "@/lib/data";
 import { GITHUB } from "@/lib/site";
 import { Reveal } from "./ui/Reveal";
 
+// Every CMC endpoint Darwin calls in a working code path (OHLCV is tried but
+// blocked on the Startup plan, so it is not listed).
 const ENDPOINTS = [
   "/v2/cryptocurrency/quotes/historical",
   "/v3/fear-and-greed/latest",
+  "/v3/fear-and-greed/historical",
+  "/v1/global-metrics/quotes/latest",
   "/v1/global-metrics/quotes/historical",
-  "/v5/real-world-assets/quotes/latest",
   "/v3/index/cmc100-latest",
+  "/v5/real-world-assets/quotes/latest",
+  "/v5/real-world-assets/quotes/historical",
+  "/v5/real-world-assets/assets/list",
+  "/v5/real-world-assets/issuers/list",
+  "/v1/cryptocurrency/listings/latest",
+  "/v1/cryptocurrency/trending/latest",
+  "/v1/cryptocurrency/categories",
+  "/v1/key/info",
 ];
 
 function Item({
@@ -60,12 +71,12 @@ export function Evidence({ identity }: { identity: Identity }) {
 
       <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-12">
         <Item
-          title="Nine CoinMarketCap endpoints"
+          title={`${ENDPOINTS.length} CoinMarketCap endpoints`}
           delay={60}
           link={{ href: `${GITHUB}/tree/main/docs/api-evidence`, label: "Read the captured responses" }}
         >
-          Daily prices, Fear &amp; Greed, global metrics, real-world assets and the CMC100. Real responses are saved in
-          the repository, along with written feedback on the API.
+          Daily prices, Fear &amp; Greed, global metrics, real-world assets, the CMC100 and market listings. Captured
+          responses are saved in the repository, along with written feedback on the API.
           <div className="endpoint-window relative mt-4 h-[7.5rem] overflow-hidden text-[13px]">
             <ul className="endpoint-track flex flex-col gap-1.5 pb-1.5">
               {[...ENDPOINTS, ...ENDPOINTS].map((e, i) => (

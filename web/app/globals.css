@@ -404,7 +404,7 @@ html[data-js] [data-reveal="rule"].is-in {
   html[data-js] [data-reveal] .evidence-rule { transform: scaleX(0); transition: transform 1.1s var(--ease-out) 0.15s; }
   html[data-js] [data-reveal].is-in .evidence-rule { transform: scaleX(1); }
 
-  .endpoint-track { animation: endpoints 14s linear infinite; }
+  .endpoint-track { animation: endpoints 38s linear infinite; }
   .endpoint-window:hover .endpoint-track { animation-play-state: paused; }
 }
 

@@ -236,9 +236,9 @@ which connects both Darwin and the CMC Data MCP.
 
 ## Sponsor integrations
 
-**CoinMarketCap.** The core data source: historical quotes, Fear & Greed (latest and
-historical), global metrics (latest and historical), CMC100, latest listings, real-world assets
-(latest and historical quotes, assets, issuers), and key info. See the endpoint-to-code map in
+**CoinMarketCap.** The core data source, with 14 endpoints: historical quotes, Fear & Greed
+(latest and historical), global metrics (latest and historical), CMC100, real-world assets
+(latest and historical quotes, assets, issuers), listings, trending, categories and key info. See the endpoint-to-code map in
 [`docs/CMC_INTEGRATION.md`](docs/CMC_INTEGRATION.md), 9 captured responses in
 [`docs/api-evidence/`](docs/api-evidence/README.md), and our
 [API feedback](docs/CMC_API_FEEDBACK.md).
