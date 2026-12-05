@@ -1,77 +1,76 @@
-# Submission — "Build with CMC" Round 2
+# Submission: Build with CMC, Round 2
 
-Darwin extends the BNB Hack 2026 Track 2 entry and submits it to **Build with CMC:
-API Hackathon, Round 2** (DoraHacks, submissions close **Wed 9 Dec 2026, 23:59 UTC**).
+Darwin extends the BNB Hack 2026 Track 2 entry and is submitted to **Build with CMC: API
+Hackathon, Round 2** (DoraHacks, submissions close **Wed 9 Dec 2026, 23:59 UTC**).
 
-## Rule compliance: what is NEW in Round 2
+**Track: Markets and Trading Tools.** Darwin breeds trading strategies from CoinMarketCap data,
+tests them on months they never saw, compares them with simply holding the coins, and keeps a
+public daily track record.
 
-Round 2 only counts a **pre-existing project** if the CoinMarketCap integration is new and
-clearly identified. Every Round 2 addition is labelled in the README
-(["New for Build with CMC Round 2"](../README.md#new-for-build-with-cmc-round-2)),
-in the code (`NEW` docstrings/markers in `darwin/regime.py`, `darwin/cmc/client.py`,
-`darwin/mcp_server.py`), and in the docs.
+## Rule compliance: what is new in Round 2
 
-| Round 2 addition | Proof |
+Round 2 counts a pre-existing project only if the CoinMarketCap integration is new and clearly
+identified. Every Round 2 addition is listed in the README
+([New for Build with CMC Round 2](../README.md#new-for-build-with-cmc-round-2)) and marked `NEW`
+in the code.
+
+| Round 2 addition | Where |
 | --- | --- |
-| Global metrics endpoints → `btc_dom`, `dom_trend` signals | `darwin/cmc/client.py`, `darwin/regime.py:regime_series` |
-| Real-World Assets endpoints → `gold_rs` signal + issuer panel | same, plus `rwa_snapshot` |
-| CMC100 index in the regime radar | `client.py:cmc100_latest` |
-| 3 new MCP tools (`market_regime`, `rwa_snapshot`, `todays_signal`) | `darwin/mcp_server.py`, `skill/skill.json` v1.1.0 |
-| Regime radar + today's-signal + RWA panels on the dashboard | `web/components/RegimeRadar.tsx`, `TodaySignal.tsx`, `RwaPanel.tsx` |
-| API evidence pack (9 real responses) + feedback report | `docs/api-evidence/`, `docs/CMC_API_FEEDBACK.md` |
-| Freshness guard (stale caches rejected) | `darwin/data_source.py` |
-
-Track choice: **AI Agents & Automation** (Darwin is a callable MCP skill that turns CMC data
-into a validated, executable strategy spec — and answers market questions directly).
+| Global metrics endpoints → `btc_dom` and `dom_trend` strategy signals | `darwin/cmc/client.py`, `darwin/regime.py:regime_series` |
+| Real-world assets endpoints → `gold_rs` signal and the tokenized-gold panel | `darwin/regime.py`, `web/components/TokenizedGold.tsx` |
+| CMC100, global metrics and gold combined into a regime radar | `darwin/regime.py`, `web/components/MarketToday.tsx` |
+| Today's signal: the champion's own rules on the latest close | `darwin/regime.py:champion_signal`, `web/components/TodaySignal.tsx` |
+| Market screener on CMC listings | `darwin/screener.py` |
+| 4 new MCP tools: `market_regime`, `rwa_snapshot`, `todays_signal`, `market_screener` | `darwin/mcp_server.py`, `skill/` |
+| Try your own idea: plain words → Claude writes rules → bred and tested in the browser | `web/app/api/idea/`, `web/lib/engine/`, `web/components/IdeaLab.tsx` |
+| Every result compared with buy-and-hold of the same coins | `scripts/export_dashboard.py`, `web/components/Verdict.tsx` |
+| Daily track record: append-only, hash-chained, written by a GitHub Action | `.github/workflows/daily-record.yml`, `scripts/update_ledger.py`, `web/components/TrackRecord.tsx` |
+| Parity test: browser backtester = Python backtester (to 2 × 10⁻¹⁵) | `tests/parity/` |
+| Freshness guard: stale price data rejected | `darwin/data_source.py` |
+| API evidence (9 captured responses) and feedback report | `docs/api-evidence/`, `docs/CMC_API_FEEDBACK.md` |
 
 ## Requirements checklist
 
-- [x] **Public repo** — this repository
-- [x] **Reproducible** — `requirements.txt` + `.env.example`; `python -m scripts.demo`
-      and all four tests run with **no keys** on deterministic synthetic data
-- [x] **Uses the CMC API** — 9 endpoints, evidence-captured in `docs/api-evidence/`
-- [x] **Skill / agent surface** — `skill/` (SKILL.md + skill.json + mcp_config.json), 7 MCP tools
-- [x] **Live results** — dashboard data regenerated from live CMC data
-      (`python -m scripts.export_dashboard`), committed at `web/public/data/darwin.json`
-- [x] **Feedback to CMC** — `docs/CMC_API_FEEDBACK.md` (6 concrete, reproducible issues)
-- [ ] **Demo video** — record with `DEMO.md` (2–3 min); use `python -m darwin.cli regime --rwa`
-      on screen for the Round 2 surface
-- [ ] **Submit on DoraHacks** — repo + demo link + the blurb below
-- [ ] **X post** with `#BuildwithCMC`
+- [x] **Public repo**: this repository
+- [x] **CMC API use, with endpoints named**: 14 endpoints, listed in the README and on the dashboard
+- [x] **API evidence**: `docs/api-evidence/` (9 captured responses)
+- [x] **Feedback note**: `docs/CMC_API_FEEDBACK.md` (6 concrete, reproducible issues)
+- [x] **Live demo link**: https://darwin-green.vercel.app
+- [x] **One track**: Markets and Trading Tools
+- [x] **No keys in the repo**: keys live in `.env` (git-ignored), GitHub secrets and Vercel settings
+- [ ] **Demo video**: script in [`DEMO.md`](../DEMO.md)
+- [ ] **DoraHacks BUIDL page**: repo, video, live link, track, the blurb below
+- [ ] **X post with #BuildwithCMC**: links to the BUIDL page, the video and the repo
 
-## Before submitting (your steps)
+## DoraHacks blurb (draft, edit freely)
 
-1. Fill `.env` with `CMC_PRO_API_KEY` (+ `ANTHROPIC_API_KEY` for live Claude operators).
-2. `python -m scripts.export_dashboard` — regenerates the dashboard on fresh CMC data.
-3. `python -m scripts.api_evidence` — refreshes the evidence pack with today's responses.
-4. `cd web && npm run build` — verify the dashboard builds, then push (Vercel auto-deploys).
-5. Record the demo, post on X, submit on DoraHacks.
-
-## DoraHacks blurb (draft — edit freely)
-
-> **Darwin — an evolutionary strategy foundry built on CoinMarketCap.**
+> **Darwin: trading strategies that are bred, not prompted, and tested on months they never saw.**
 >
-> Most "AI strategy" tools prompt an LLM once and hand back a single strategy. Darwin
-> breeds a *population*: Claude authors candidate strategy specs, a deterministic
-> lookahead-free backtester scores each on the judging rubric (Sortino/Sharpe, drawdown,
-> and **rule adherence**), and a genetic algorithm evolves the survivors across generations.
-> The champion is locked and then **forward-tested on a held-out window it never saw**.
+> Most AI trading tools ask a model for one strategy and show you a flattering backtest.
+> Darwin breeds a population. Claude writes candidate strategies as plain JSON rules, a
+> deterministic, look-ahead-free backtester scores each one on CoinMarketCap daily data (with
+> fees, slippage and its own risk rules enforced), and a genetic algorithm evolves the
+> survivors. The winner is locked, then tested on months it never saw.
 >
-> **New in Round 2**, Darwin treats CoinMarketCap's newer data as first-class signal rather
-> than decoration: **global metrics** give every strategy two cross-market regime signals
-> (`btc_dom`, `dom_trend`), **Real-World Assets** add a third (`gold_rs` — crypto vs
-> tokenized gold as a risk-appetite gauge), and the **CMC100 index** anchors a live Regime
-> Radar with plain-language risk labels, per-endpoint provenance and a tokenized-gold issuer
-> breakdown (XAUt vs PAXG vs …).
+> **The result, on 12 months of CMC data:** on the held-out months, Darwin made **+0.4%** with
+> a worst fall of 0.2%. Holding the same 8 coins lost **20.6%** (worst fall 49.8%), and
+> holding Bitcoin lost 25.4%. We say plainly how it won: by staying out of the market, because
+> its rules require every signal to agree, and through this crash they rarely did.
 >
-> All of it ships as a **7-tool MCP skill** — `evolve_strategy`, `backtest_spec`,
-> `spec_schema`, plus `market_regime`, `rwa_snapshot` and `todays_signal`, which evaluates a
-> strategy's own rules on the latest close and tells you **enter / exit / flat at the next
-> open**, with every condition shown.
+> **New in Round 2:**
+> - **Try your own idea.** Type a strategy in plain words. Claude turns it into rules, and Darwin
+>   breeds and tests it in your browser, next to simply holding the coins. The browser engine
+>   is checked against the Python one to 15 decimal places.
+> - **A live track record.** Every day a GitHub Action records the champion's call on the latest
+>   CMC close in an append-only, hash-chained ledger. No backfilling, ever.
+> - **CMC's newer data as real trading signals:** global metrics (BTC dominance and its trend),
+>   real-world assets (crypto vs tokenized gold) and the CMC100, in a regime radar and in the
+>   strategy rules themselves.
+> - **A 7-tool MCP skill**, so any agent can evolve, backtest, read the regime or ask
+>   "what does the strategy say today?".
 >
-> We also publish what we found: a 9-endpoint **evidence pack** of real captured responses,
-> and a written **API feedback report** covering the Startup-tier history caps, a silent
-> `count` default, RWA sorting quirks and the Fear & Greed timestamp format. And we publish
-> our **failures**: the Round 2 re-evolution produced a candidate that lost 2.3% on the
-> held-out window, so we did not adopt it. The champion you see is the one that survived
-> out-of-sample testing — including a year where the honest answer was "stay flat".
+> We also publish what didn't work: our Round 2 re-evolution produced a candidate that lost
+> 2.3% on the held-out window, so we kept the old champion. And we wrote up six API issues we
+> hit, with workarounds, in our feedback report.
+>
+> Live: https://darwin-green.vercel.app · Code: https://github.com/dr4culemihawk/Darwin
