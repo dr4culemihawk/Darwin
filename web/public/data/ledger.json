@@ -1,5 +1,55 @@
 {
   "champion": "10966ca20775",
-  "startedAt": null,
-  "entries": []
+  "startedAt": "2026-12-05",
+  "entries": [
+    {
+      "asOf": "2026-12-05",
+      "recordedAt": "2026-12-05T10:38:16Z",
+      "champion": "10966ca20775",
+      "calls": [
+        {
+          "symbol": "BTC",
+          "action": "exit",
+          "close": 45419.41
+        },
+        {
+          "symbol": "ETH",
+          "action": "exit",
+          "close": 1413.1
+        },
+        {
+          "symbol": "BNB",
+          "action": "exit",
+          "close": 428.9
+        },
+        {
+          "symbol": "SOL",
+          "action": "exit",
+          "close": 57.58
+        },
+        {
+          "symbol": "XRP",
+          "action": "exit",
+          "close": 0.73
+        },
+        {
+          "symbol": "ADA",
+          "action": "exit",
+          "close": 0.12
+        },
+        {
+          "symbol": "DOGE",
+          "action": "exit",
+          "close": 0.05
+        },
+        {
+          "symbol": "LINK",
+          "action": "exit",
+          "close": 7.53
+        }
+      ],
+      "prev": null,
+      "hash": "6f501ca7b14e132e73f138d79ea242d71ba5771a61809d31665f43978ac10f2b"
+    }
+  ]
 }
