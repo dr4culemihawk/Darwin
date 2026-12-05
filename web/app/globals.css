@@ -276,3 +276,155 @@ html[data-js] [data-reveal="rule"].is-in {
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.02em;
 }
+
+/* ===========================================================================
+   Motion pass — the page as a short film.
+   Every effect here is opt-in behind prefers-reduced-motion: no-preference,
+   and every element's resting state is its final, readable state.
+   =========================================================================== */
+
+/* Hero headline: each word rises out of its own baseline. */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.word-rise { display: inline-block; }
+
+/* Spotlight that follows the pointer in the hero. */
+.spotlight {
+  opacity: var(--on, 0);
+  transition: opacity 0.6s var(--ease-state);
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 30%), rgba(240, 185, 11, 0.07), transparent 60%);
+}
+
+/* Ticker edges fade into the page. */
+.ticker-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+/* Video-style scrubber: the native range input sits invisibly over a drawn track. */
+.film-scrub {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+.film-scrub::-webkit-slider-runnable-track { height: 20px; background: transparent; }
+.film-scrub::-moz-range-track { height: 20px; background: transparent; }
+.film-scrub::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(240, 185, 11, 0.18);
+  transition: transform 0.2s var(--ease-state);
+}
+.film-scrub::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(240, 185, 11, 0.18);
+}
+.film-scrub:hover::-webkit-slider-thumb,
+.film-scrub:focus-visible::-webkit-slider-thumb { transform: scale(1.35); }
+.film-scrub:focus-visible { outline: none; }
+.film-scrub:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(240, 185, 11, 0.45); }
+
+/* Lists that slide in row by row once revealed. */
+.stagger .stagger-row { transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
+
+/* Evidence links' rule draws when its column reveals. */
+.evidence-rule { transform-origin: left center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-js] .word-rise {
+    transform: translateY(105%);
+    animation: word-rise 1s var(--ease-out) forwards;
+    animation-delay: calc(120ms + var(--i, 0) * 75ms);
+  }
+  html[data-js] .hero-fade {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: hero-fade 0.9s var(--ease-out) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* A slow sheen crosses the primary buttons every few seconds. */
+  .cta-sheen {
+    transform: translateX(-120%);
+    animation: sheen 5.5s var(--ease-state) 2.2s infinite;
+  }
+
+  /* The film's caption swaps like a lower third. */
+  .film-caption { animation: caption-in 0.5s var(--ease-out) both; }
+
+  /* The champion breathes once it is crowned. */
+  .champion-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+
+  .ticker-track { animation: ticker 48s linear infinite; }
+  .ticker-mask:hover .ticker-track { animation-play-state: paused; }
+
+  .live-ping { animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+  html[data-js] .stagger .stagger-row { opacity: 0; transform: translateX(-10px); }
+  html[data-js] .stagger.is-in .stagger-row { opacity: 1; transform: none; }
+  html[data-js] .stagger .value-roll { clip-path: inset(0 0 100% 0); transform: translateY(60%); }
+  html[data-js] .stagger.is-in .value-roll {
+    animation: value-roll 0.8s var(--ease-out) forwards;
+    animation-delay: calc(150ms + var(--i, 0) * 70ms);
+  }
+  html[data-js] .stagger.is-in .fg-marker { animation: fg-slide 1.6s var(--ease-out) 0.7s both; }
+
+  /* A light runs along the held-out column's top edge. */
+  .scan-line { animation: scan 4.5s ease-in-out infinite; }
+
+  /* The gold hairline beside the champion's rules travels up and down. */
+  .rule-glow { animation: rule-glow 6s ease-in-out infinite; }
+
+  details[open] .details-body { animation: hero-fade 0.5s var(--ease-out) both; }
+
+  /* Breeding: two strands cross and re-cross. */
+  .helix-a, .helix-b {
+    animation: helix 1.4s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.14s);
+  }
+  .helix-b { animation-name: helix-b; }
+
+  html[data-js] [data-reveal] .evidence-rule { transform: scaleX(0); transition: transform 1.1s var(--ease-out) 0.15s; }
+  html[data-js] [data-reveal].is-in .evidence-rule { transform: scaleX(1); }
+
+  .endpoint-track { animation: endpoints 14s linear infinite; }
+  .endpoint-window:hover .endpoint-track { animation-play-state: paused; }
+}
+
+/* Reduced motion: the endpoint list is a static list, and the duplicate is hidden. */
+@media (prefers-reduced-motion: reduce) {
+  .endpoint-window { height: auto; }
+  .endpoint-track li[aria-hidden] { display: none; }
+}
+
+@keyframes word-rise { to { transform: translateY(0); } }
+@keyframes hero-fade { to { opacity: 1; transform: none; } }
+@keyframes sheen { 0% { transform: translateX(-120%); } 30%, 100% { transform: translateX(120%); } }
+@keyframes caption-in { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pulse { 0%, 100% { transform: scale(0.85); opacity: 0.9; } 50% { transform: scale(1.25); opacity: 0.45; } }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@keyframes ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes value-roll { to { clip-path: inset(0 0 -10% 0); transform: none; } }
+@keyframes fg-slide { from { left: 50%; } }
+@keyframes scan { 0%, 100% { opacity: 0.35; transform: translateX(-30%); } 50% { opacity: 1; transform: translateX(30%); } }
+@keyframes rule-glow { 0%, 100% { transform: translateY(-30%); opacity: 0.5; } 50% { transform: translateY(30%); opacity: 1; } }
+@keyframes helix { 0%, 100% { transform: translateY(-7px); } 50% { transform: translateY(7px); } }
+@keyframes helix-b { 0%, 100% { transform: translateY(7px); } 50% { transform: translateY(-7px); } }
+@keyframes endpoints { to { transform: translateY(-50%); } }

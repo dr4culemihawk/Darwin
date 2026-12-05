@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { MarketToday } from "@/components/MarketToday";
+import { Ticker } from "@/components/Ticker";
 import { Verdict } from "@/components/Verdict";
 import { data } from "@/lib/data";
 import { liveRegime, liveRwa } from "@/lib/cmc";
@@ -31,11 +32,14 @@ export default async function Page() {
         Skip to content
       </a>
       <Header />
+      {regime && (
+        <Ticker components={regime.components} fearGreed={fearGreed.value} live={Boolean(liveReg)} asOf={regime.asOf ?? ""} />
+      )}
       <main id="main" className="mx-auto max-w-page px-5 sm:px-8">
         <Hero history={history} meta={meta} />
         {oos && <Verdict oos={oos} equity={equity} bars={meta.bars} asOf={asOf} />}
         {regime && (
-          <MarketToday regime={regime} fearGreed={fearGreed} signal={todaySignal} rwa={rwa} champion={champion} />
+          <MarketToday regime={regime} fearGreed={fearGreed} signal={todaySignal} rwa={rwa} champion={champion} live={Boolean(liveReg)} />
         )}
         <ChampionRules champion={champion} />
         <Evidence identity={identity} />

@@ -62,14 +62,28 @@ export function LiveEvolve() {
           type="button"
           onClick={breed}
           disabled={loading}
-          className="shrink-0 rounded-lg bg-gold px-5 py-3 text-[15px] font-medium text-basalt transition hover:brightness-105 disabled:cursor-wait disabled:opacity-60"
+          className="group relative shrink-0 overflow-hidden rounded-lg bg-gold px-5 py-3 text-[15px] font-medium text-basalt transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_36px_-10px_rgba(240,185,11,0.6)] disabled:cursor-wait disabled:opacity-60"
         >
-          {loading ? "Breeding…" : spec ? "Breed another" : "Breed a variant"}
+          <span className="relative z-10">{loading ? "Breeding…" : spec ? "Breed another" : "Breed a variant"}</span>
+          <span aria-hidden="true" className="cta-sheen absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
         </button>
       </div>
 
       <div aria-live="polite">
-        {loading && <p className="mt-5 text-[15px] text-mist">Reading the champion&apos;s weakest score…</p>}
+        {loading && (
+          <div className="mt-5 flex items-center gap-4">
+            {/* Two strands that cross and re-cross: the crossover step, drawn. */}
+            <svg width="72" height="24" viewBox="0 0 72 24" aria-hidden="true" className="shrink-0">
+              {Array.from({ length: 9 }, (_, i) => (
+                <g key={i} className="helix-rung" style={{ ["--i" as string]: i }}>
+                  <circle cx={4 + i * 8} cy={12} r={2.4} fill="#F0B90B" className="helix-a" />
+                  <circle cx={4 + i * 8} cy={12} r={2.4} fill="#8C93A0" className="helix-b" />
+                </g>
+              ))}
+            </svg>
+            <p className="text-[15px] text-mist">Reading the champion&apos;s weakest score and breeding a child…</p>
+          </div>
+        )}
 
         {error && !loading && (
           <p role="alert" className="mt-5 border-l-2 border-loss pl-4 text-[15px] text-bone">
