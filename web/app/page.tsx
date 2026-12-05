@@ -5,8 +5,10 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { MarketToday } from "@/components/MarketToday";
 import { Ticker } from "@/components/Ticker";
+import { TrackRecord } from "@/components/TrackRecord";
+import { IdeaSection } from "@/components/IdeaSection";
 import { Verdict } from "@/components/Verdict";
-import { data } from "@/lib/data";
+import { data, type HoldStats } from "@/lib/data";
 import { liveRegime, liveRwa } from "@/lib/cmc";
 
 // New for Build with CMC Round 2: the market + gold panels read CMC live every
@@ -15,7 +17,9 @@ import { liveRegime, liveRwa } from "@/lib/cmc";
 export const revalidate = 300;
 
 export default async function Page() {
-  const { champion, equity, oos, history, fearGreed, identity, meta, todaySignal } = data;
+  const { champion, equity, oos, history, fearGreed, identity, meta, todaySignal, benchmark } = data;
+  const oosHold = benchmark?.outOfSample;
+  const hold = oosHold && "basketReturn" in oosHold ? (oosHold as HoldStats) : undefined;
 
   const [liveReg, liveGold] = await Promise.all([liveRegime(), liveRwa()]);
   const regime = liveReg ?? data.regime;
@@ -37,11 +41,13 @@ export default async function Page() {
       )}
       <main id="main" className="mx-auto max-w-page px-5 sm:px-8">
         <Hero history={history} meta={meta} />
-        {oos && <Verdict oos={oos} equity={equity} bars={meta.bars} asOf={asOf} />}
+        {oos && <Verdict oos={oos} equity={equity} bars={meta.bars} asOf={asOf} hold={hold} holdEquity={benchmark?.equity} />}
+        <TrackRecord />
         {regime && (
           <MarketToday regime={regime} fearGreed={fearGreed} signal={todaySignal} rwa={rwa} champion={champion} live={Boolean(liveReg)} />
         )}
         <ChampionRules champion={champion} />
+        <IdeaSection />
         <Evidence identity={identity} />
       </main>
       <Footer />

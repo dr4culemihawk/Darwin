@@ -18,7 +18,7 @@ const EMERALD = "#10B981";
  * curve leaves it), so a 0.4% move looks like a 0.4% move. The line draws
  * itself once, when the reader first reaches it.
  */
-export function EquityCurve({ equity, splitDate }: { equity: EquityPoint[]; splitDate?: string }) {
+export function EquityCurve({ equity, splitDate, bench }: { equity: EquityPoint[]; splitDate?: string; bench?: EquityPoint[] }) {
   const [hover, setHover] = useState<number | null>(null);
   const ref = useRef<SVGSVGElement>(null);
   const hostRef = useRef<HTMLElement>(null);
@@ -41,8 +41,11 @@ export function EquityCurve({ equity, splitDate }: { equity: EquityPoint[]; spli
 
   const start = equity[0].value;
   const vals = equity.map((p) => p.value);
-  const lo = Math.min(start * 0.95, ...vals);
-  const hi = Math.max(start * 1.05, ...vals);
+  // Holding the coins, on the same dates; widens the scale so both lines fit.
+  const benchBy = new Map((bench ?? []).map((p) => [p.date, p.value]));
+  const benchVals = equity.map((p) => benchBy.get(p.date)).filter((v): v is number => v != null);
+  const lo = Math.min(start * 0.95, ...vals, ...benchVals);
+  const hi = Math.max(start * 1.05, ...vals, ...benchVals);
   const x = (i: number) => (W * i) / (equity.length - 1);
   const y = (v: number) => B - ((B - T) * (v - lo)) / (hi - lo);
   const si = splitDate ? Math.max(0, equity.findIndex((p) => p.date >= splitDate)) : equity.length - 1;
@@ -81,6 +84,11 @@ export function EquityCurve({ equity, splitDate }: { equity: EquityPoint[]; spli
         <span className="text-mist">{h ? h.date : "Equity from $10,000"}</span>
         <span className="figure text-[17px] text-bone">
           {fmt((h ?? end).value)} <span className="text-[13px] text-mist">({change((h ?? end).value)})</span>
+          {benchBy.has((h ?? end).date) && (
+            <span className="ml-3 text-[13px] text-mist">
+              holding {fmt(benchBy.get((h ?? end).date)!)}
+            </span>
+          )}
         </span>
       </div>
 
@@ -133,6 +141,17 @@ export function EquityCurve({ equity, splitDate }: { equity: EquityPoint[]; spli
           </>
         )}
 
+        {benchVals.length > 1 && (
+          <path
+            d={line(equity.flatMap((p, i) => (benchBy.has(p.date) ? [{ x: x(i), y: y(benchBy.get(p.date)!) }] : [])))}
+            fill="none"
+            stroke="#8C93A0"
+            strokeOpacity={0.7}
+            strokeWidth={1.5}
+            strokeDasharray="5 5"
+            clipPath="url(#equity-reveal)"
+          />
+        )}
         <path d={area(before)} fill="url(#equity-grey)" clipPath="url(#equity-reveal)" />
         <path d={area(after)} fill="url(#equity-emerald)" clipPath="url(#equity-reveal)" />
 
@@ -177,7 +196,10 @@ export function EquityCurve({ equity, splitDate }: { equity: EquityPoint[]; spli
         {splitDate ? (
           <>
             The line turns <span className="text-emerald">emerald</span> where the held-out months begin, on {splitDate}.
-            The scale is fixed at ±5% so small moves look small. Hover or use the arrow keys to read any day.
+            {benchVals.length > 1
+              ? " The dashed line is what simply holding all the coins would have done."
+              : " The scale is fixed at ±5% so small moves look small."}{" "}
+            Hover or use the arrow keys to read any day.
           </>
         ) : (
           "Hover or use the arrow keys to read any day."
