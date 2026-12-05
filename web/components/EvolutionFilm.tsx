@@ -286,11 +286,13 @@ export function EvolutionFilm({ history }: { history: Generation[] }) {
         ))}
 
         {done && (
+          // Position on the outer span, animate the inner one: the caption-in
+          // animation sets transform, which would cancel -translate-y-full.
           <span
-            className="film-caption absolute -translate-y-full whitespace-nowrap pb-8 text-sm text-bone"
+            className="absolute -translate-y-full whitespace-nowrap pb-6 text-sm text-bone"
             style={{ right: `${100 - (cx / W) * 100}%`, top: `${(cy / H) * 100}%` }}
           >
-            the champion
+            <span className="film-caption block">the champion</span>
           </span>
         )}
       </div>
