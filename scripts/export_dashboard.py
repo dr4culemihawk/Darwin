@@ -12,6 +12,8 @@ import json
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 from darwin.config import RUNS_DIR, settings
 from darwin.data_source import (
     LAST_NOTES,
@@ -24,7 +26,7 @@ from darwin.regime import champion_signal, regime_snapshot, rwa_snapshot
 from darwin.strategy.backtest import run_backtest
 from darwin.strategy.metrics import Metrics
 from darwin.strategy.spec import StrategySpec
-from darwin.validation import evaluate_holdout
+from darwin.validation import _slice, evaluate_holdout
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "public" / "data" / "darwin.json"
@@ -32,6 +34,14 @@ OUT = ROOT / "web" / "public" / "data" / "darwin.json"
 # ("Try your own idea") runs on exactly the data this export used.
 MARKET_OUT = ROOT / "web" / "public" / "data" / "market.json"
 CHAMPION = ROOT / "strategies" / "sample-champion.json"
+
+# NEW (Round 2): the exam is locked to fixed dates. The champion was frozen on
+# 5 Dec 2026; the months it never saw are 7 Jun to 5 Dec 2026. Without this, the
+# daily job re-split a rolling 12-month window every morning and the published
+# result drifted. Data still comes live from CoinMarketCap on every run; only the
+# window is fixed. Days after EXAM_END belong to the live track record instead.
+EXAM_START = pd.Timestamp("2026-06-07")
+EXAM_END = pd.Timestamp("2026-12-05")
 
 
 def _metrics_dict(m: Metrics) -> dict:
@@ -169,7 +179,14 @@ def main() -> None:
 
     # In-sample vs out-of-sample holdout: design on the first half, forward-test on
     # the held-out second half (warmup-aware, no look-ahead).
-    ho = evaluate_holdout(spec, data, signals, train_frac=0.5, with_full=True)
+    # Locked exam window (see EXAM_START / EXAM_END). Live-only panels below
+    # (today's signal, Fear & Greed, market.json) still use every day of data.
+    tz = next((df.index.tz for df in data.values() if not df.empty), None)
+    exam_cut = EXAM_END + pd.Timedelta(days=1)
+    if tz is not None:
+        exam_cut = exam_cut.tz_localize(tz)
+    exam_data, exam_signals = _slice(data, signals, None, exam_cut)
+    ho = evaluate_holdout(spec, exam_data, exam_signals, with_full=True, split_at=EXAM_START)
     result = ho.full
     m = result.metrics
     split = ho.split_date
@@ -216,9 +233,9 @@ def main() -> None:
 
     equity_pts = _equity_points(result.equity)
     benchmark = {
-        "outOfSample": _buy_and_hold(data, spec.universe, start=split),
-        "full": _buy_and_hold(data, spec.universe),
-        "equity": _basket_points(data, spec.universe, [p["date"] for p in equity_pts]),
+        "outOfSample": _buy_and_hold(exam_data, spec.universe, start=split),
+        "full": _buy_and_hold(exam_data, spec.universe),
+        "equity": _basket_points(exam_data, spec.universe, [p["date"] for p in equity_pts]),
     }
 
     payload = {
