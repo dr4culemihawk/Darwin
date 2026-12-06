@@ -881,38 +881,38 @@
   ],
   "benchmark": {
     "outOfSample": {
-      "from": "2026-06-08",
-      "to": "2026-12-06",
-      "basketReturn": -0.2708,
-      "basketMaxDrawdown": -0.5113,
+      "from": "2026-06-07",
+      "to": "2026-12-05",
+      "basketReturn": -0.2062,
+      "basketMaxDrawdown": -0.4975,
       "perCoin": {
-        "BTC": -0.3205,
-        "ETH": -0.2141,
-        "BNB": -0.297,
-        "SOL": -0.1477,
-        "XRP": -0.3623,
-        "ADA": -0.2605,
-        "DOGE": -0.4833,
-        "LINK": -0.0808
+        "BTC": -0.2538,
+        "ETH": -0.0993,
+        "BNB": -0.2534,
+        "SOL": -0.074,
+        "XRP": -0.3285,
+        "ADA": -0.2309,
+        "DOGE": -0.4276,
+        "LINK": 0.0182
       },
-      "btcReturn": -0.3205
+      "btcReturn": -0.2538
     },
     "full": {
       "from": "2025-12-08",
-      "to": "2026-12-06",
-      "basketReturn": -0.5852,
-      "basketMaxDrawdown": -0.6086,
+      "to": "2026-12-05",
+      "basketReturn": -0.5726,
+      "basketMaxDrawdown": -0.5967,
       "perCoin": {
-        "BTC": -0.5243,
-        "ETH": -0.5663,
-        "BNB": -0.5254,
-        "SOL": -0.572,
-        "XRP": -0.6397,
-        "ADA": -0.7073,
-        "DOGE": -0.6789,
-        "LINK": -0.4676
+        "BTC": -0.4977,
+        "ETH": -0.5385,
+        "BNB": -0.5203,
+        "SOL": -0.5642,
+        "XRP": -0.6407,
+        "ADA": -0.7099,
+        "DOGE": -0.6619,
+        "LINK": -0.4479
       },
-      "btcReturn": -0.5243
+      "btcReturn": -0.4977
     },
     "equity": [
       {
@@ -1646,7 +1646,7 @@
     ]
   },
   "oos": {
-    "splitDate": "2026-06-08",
+    "splitDate": "2026-06-07",
     "inSample": {
       "totalReturn": 0.0,
       "cagr": 0.0,
@@ -2106,13 +2106,13 @@
       "ethDominance": 10.13,
       "totalMarketCap": 1603613723509.0,
       "marketCapChange30d": -37.01,
-      "cmc100": 89.62,
-      "cmc100Change24h": -0.95,
+      "cmc100": 90.14,
+      "cmc100Change24h": 0.3,
       "goldPrice": 3746.88,
       "goldChange30d": -7.94,
       "goldRs": -29.07,
-      "goldMarketCap": 4591098972.0,
-      "goldVolume24h": 319020519.0
+      "goldMarketCap": 4597947614.0,
+      "goldVolume24h": 311606230.0
     },
     "history": [
       {
@@ -2596,8 +2596,8 @@
       },
       {
         "name": "CMC100 index",
-        "value": 89.62,
-        "reading": "24h -0.95%",
+        "value": 90.14,
+        "reading": "24h +0.30%",
         "endpoint": "/v3/index/cmc100-latest",
         "format": "num",
         "digits": 2,
@@ -2635,9 +2635,9 @@
       "symbol": "GOLD",
       "name": "Gold",
       "assetType": "commodity",
-      "price": 3750.2,
-      "marketCap": 4591098972.0,
-      "volume24h": 319020519.0,
+      "price": 3755.85,
+      "marketCap": 4597947614.0,
+      "volume24h": 311606230.0,
       "change30d": -7.94
     },
     "issuers": [
@@ -2645,61 +2645,61 @@
         "symbol": "XAUt",
         "name": "Tether Gold",
         "issuer": "Tether Holdings",
-        "price": 3748.91,
-        "marketCap": 2809522210.0,
-        "volume24h": 175603826.0,
+        "price": 3754.76,
+        "marketCap": 2813903292.0,
+        "volume24h": 172524793.0,
         "share": 0.612
       },
       {
         "symbol": "PAXG",
         "name": "PAX Gold",
         "issuer": "Paxos",
-        "price": 3753.33,
-        "marketCap": 1678773578.0,
-        "volume24h": 141228157.0,
+        "price": 3758.95,
+        "marketCap": 1681285507.0,
+        "volume24h": 137038598.0,
         "share": 0.3657
       },
       {
         "symbol": "XAUM",
         "name": "Matrixdock Gold",
         "issuer": "Matrixdock",
-        "price": 3780.42,
-        "marketCap": 65627778.0,
-        "volume24h": 505904.0,
+        "price": 3780.52,
+        "marketCap": 65629440.0,
+        "volume24h": 446685.0,
         "share": 0.0143
       },
       {
         "symbol": "CGO",
         "name": "Comtech Gold",
         "issuer": "Comtech Gold",
-        "price": 121.7,
-        "marketCap": 17159021.0,
-        "volume24h": 796543.0,
+        "price": 121.69,
+        "marketCap": 17158964.0,
+        "volume24h": 796615.0,
         "share": 0.0037
       },
       {
         "symbol": "XAUT0",
         "name": "Tether Gold Tokens",
         "issuer": "Tether Holdings",
-        "price": 3750.14,
-        "marketCap": 14936970.0,
-        "volume24h": 879903.0,
+        "price": 3756.41,
+        "marketCap": 14945043.0,
+        "volume24h": 803217.0,
         "share": 0.0033
       },
       {
         "symbol": "VNXAU",
         "name": "VNX Gold",
         "issuer": "VNX",
-        "price": 119.46,
-        "marketCap": 5029394.0,
-        "volume24h": 7145.0,
+        "price": 119.49,
+        "marketCap": 5030525.0,
+        "volume24h": 7036.0,
         "share": 0.0011
       },
       {
         "symbol": "XAU",
         "name": "Gold (Derivatives)",
         "issuer": "NA (Derivatives)",
-        "price": 3792.13,
+        "price": 3798.05,
         "marketCap": 0.0,
         "volume24h": 0.0,
         "share": 0.0
@@ -2711,65 +2711,65 @@
         "name": "Gold",
         "symbol": "GOLD",
         "assetType": "commodity",
-        "marketCap": 4591075375.0,
-        "volume24h": 319111404.0,
-        "price": 3750.19
+        "marketCap": 4597947614.0,
+        "volume24h": 311606230.0,
+        "price": 3755.85
       },
       {
         "name": "Nvidia Corp",
         "symbol": "NVDA",
         "assetType": "stock",
-        "marketCap": 350299228.0,
-        "volume24h": 123374278.0,
-        "price": 134.0
+        "marketCap": 350738589.0,
+        "volume24h": 120834581.0,
+        "price": 134.25
       },
       {
         "name": "Circle Internet Group Inc",
         "symbol": "CRCL",
         "assetType": "stock",
-        "marketCap": 273220334.0,
-        "volume24h": 87668869.0,
-        "price": 43.66
+        "marketCap": 274572669.0,
+        "volume24h": 84786454.0,
+        "price": 43.87
       },
       {
         "name": "MicroStrategy Inc",
         "symbol": "MSTR",
         "assetType": "stock",
-        "marketCap": 151037374.0,
-        "volume24h": 68564419.0,
-        "price": 58.75
+        "marketCap": 152483552.0,
+        "volume24h": 67681073.0,
+        "price": 59.3
       },
       {
         "name": "SpaceX",
         "symbol": "SPCX",
         "assetType": "stock",
-        "marketCap": 302607535.0,
-        "volume24h": 43851717.0,
-        "price": 131.93
+        "marketCap": 302738146.0,
+        "volume24h": 43565401.0,
+        "price": 132.03
       },
       {
         "name": "SanDisk Corp",
         "symbol": "SNDK",
         "assetType": "stock",
-        "marketCap": 59557124.0,
-        "volume24h": 33151184.0,
-        "price": 113.7
-      },
-      {
-        "name": "Micron Technology Inc",
-        "symbol": "MU",
-        "assetType": "stock",
-        "marketCap": 121311112.0,
-        "volume24h": 31614211.0,
-        "price": 727.06
+        "marketCap": 59595847.0,
+        "volume24h": 31813486.0,
+        "price": 114.29
       },
       {
         "name": "Invesco QQQ Trust",
         "symbol": "QQQ",
         "assetType": "etf",
-        "marketCap": 235017665.0,
-        "volume24h": 30698565.0,
-        "price": 650.99
+        "marketCap": 235255750.0,
+        "volume24h": 30939835.0,
+        "price": 651.71
+      },
+      {
+        "name": "Micron Technology Inc",
+        "symbol": "MU",
+        "assetType": "stock",
+        "marketCap": 121271000.0,
+        "volume24h": 30490477.0,
+        "price": 727.05
       }
     ]
   },
@@ -3537,9 +3537,9 @@
       "DOGE",
       "LINK"
     ],
-    "bars": 364,
+    "bars": 363,
     "generations": 7,
-    "oosStart": "2026-06-08",
+    "oosStart": "2026-06-07",
     "provenance": {
       "symbols": {
         "BTC": "cmc_quotes",
