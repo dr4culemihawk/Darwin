@@ -134,11 +134,21 @@ def evaluate_holdout(
     signals: dict[str, pd.Series] | None = None,
     train_frac: float = 0.5,
     with_full: bool = False,
+    split_at: pd.Timestamp | str | None = None,
 ) -> HoldoutReport:
     """In-sample (first `train_frac`) vs out-of-sample (the rest, warmup-aware).
-    The out-of-sample window is a true forward test — no look-ahead, cold-start-free."""
+    The out-of-sample window is a true forward test — no look-ahead, cold-start-free.
+    NEW (Round 2): `split_at` pins the split to a fixed date instead of a fraction,
+    so the published exam window doesn't move as new daily bars arrive."""
     tl = union_timeline(data)
-    i = max(1, min(len(tl) - 1, int(len(tl) * train_frac)))
+    if split_at is not None:
+        at = pd.Timestamp(split_at)
+        if tl.tz is not None and at.tzinfo is None:
+            at = at.tz_localize(tl.tz)
+        i = int(tl.searchsorted(at))
+    else:
+        i = int(len(tl) * train_frac)
+    i = max(1, min(len(tl) - 1, i))
     split = tl[i]
     d_in, s_in = _slice(data, signals, None, split)
     r_in = run_backtest(spec, d_in, signals=s_in)
