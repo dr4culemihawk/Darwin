@@ -50,6 +50,55 @@
       ],
       "prev": null,
       "hash": "6f501ca7b14e132e73f138d79ea242d71ba5771a61809d31665f43978ac10f2b"
+    },
+    {
+      "asOf": "2026-12-06",
+      "recordedAt": "2026-12-06T07:53:40Z",
+      "champion": "10966ca20775",
+      "calls": [
+        {
+          "symbol": "BTC",
+          "action": "exit",
+          "close": 43019.67
+        },
+        {
+          "symbol": "ETH",
+          "action": "exit",
+          "close": 1327.94
+        },
+        {
+          "symbol": "BNB",
+          "action": "exit",
+          "close": 424.37
+        },
+        {
+          "symbol": "SOL",
+          "action": "exit",
+          "close": 56.54
+        },
+        {
+          "symbol": "XRP",
+          "action": "exit",
+          "close": 0.74
+        },
+        {
+          "symbol": "ADA",
+          "action": "exit",
+          "close": 0.12
+        },
+        {
+          "symbol": "DOGE",
+          "action": "exit",
+          "close": 0.04
+        },
+        {
+          "symbol": "LINK",
+          "action": "exit",
+          "close": 7.26
+        }
+      ],
+      "prev": "6f501ca7b14e132e73f138d79ea242d71ba5771a61809d31665f43978ac10f2b",
+      "hash": "e0d5c6a6527bf4cc01f1c6ad3d4237e984362e14918d2c7f01295969bf517518"
     }
   ]
 }
